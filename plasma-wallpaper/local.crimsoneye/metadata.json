@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "ahmad"
+            }
+        ],
+        "Category": "",
+        "Description": "Interactive Crimson Eye ASCII wallpaper (local HTML)",
+        "Icon": "preferences-desktop-wallpaper",
+        "Id": "local.crimsoneye",
+        "License": "GPL",
+        "Name": "Crimson Eye",
+        "Version": "1.0"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell"
+}

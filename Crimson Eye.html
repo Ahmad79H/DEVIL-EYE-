@@ -1,0 +1,3614 @@
+<!DOCTYPE html>
+<html data-om-id="7f574c16:om-html-1" data-src-ver="7f574c16" lang="en">
+<head data-om-id="7f574c16:om-head-1">
+<meta data-om-id="7f574c16:om-meta-1" charset="utf-8">
+<meta data-om-id="7f574c16:om-meta-2" name="viewport" content="width=device-width,initial-scale=1">
+<title data-om-id="7f574c16:om-title-1" data-om-text-id="txt:Crimson Eye.html:138:174">Crimson Eye — ASCII live wallpaper</title>
+<style data-om-id="7f574c16:om-style-1" data-om-text-id="txt:Crimson Eye.html:190:788">
+  html,body{margin:0;height:100%;background:#050505;overflow:hidden}
+  canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+  #toast,#help{position:fixed;font:12px "DejaVu Sans Mono","Liberation Mono",monospace;color:#ff3b3f;
+    letter-spacing:.08em;pointer-events:none;transition:opacity .5s;opacity:0;white-space:pre}
+  #toast{left:50%;bottom:6%;transform:translateX(-50%);text-shadow:0 0 8px #b81d24}
+  #help{left:18px;bottom:18px;color:#a8a8a8;line-height:1.6;background:rgba(5,5,5,.85);padding:12px 16px;border:1px solid #4a0404}
+  #help b{color:#ff3b3f;font-weight:normal}
+</style>
+<script data-designer2-injected>
+/**
+ * Designer 2.0 — iframe inject script.
+ *
+ * Injected by the backend into every HTML file served from the preview endpoint.
+ * Provides: console forwarding, error capture, height reporting,
+ * remote JS eval, window.genspark.complete() (cheap-model callback;
+ * also exposed as window.claude.complete for Tiffany-portability),
+ * Design Mode (element selection + data-cc-id), Tweaks protocol,
+ * Babel JSX auto-config, and escape key forwarding.
+ */
+(function () {
+  var P = window.parent;
+  if (!P || P === window) return;
+
+  // ── Origin verification ────────────────────────────────────────────
+  var ALLOWED_ORIGINS = [
+    location.origin,
+    'http://localhost:3000',
+    'http://localhost:3001',
+    'https://www.genspark.ai',
+    'https://genspark.ai',
+    'https://www.coswift.ai',
+    'https://coswift.ai',
+  ];
+
+  function isAllowedOrigin(origin) {
+    if (!origin) return true;
+    for (var i = 0; i < ALLOWED_ORIGINS.length; i++) {
+      if (origin === ALLOWED_ORIGINS[i]) return true;
+    }
+    return origin.endsWith('.genspark.ai') || origin.endsWith('.coswift.ai') || origin.endsWith('.genspark.site');
+  }
+
+  // ── Infinite-canvas viewport reset (__dc_reset, phase 2) ───────────
+  // The design_canvas starter persists its pan/zoom transform to
+  // localStorage ('dc-viewport:' + pathname) and re-writes it from a
+  // pagehide flush during unload — so deleting the key and *then*
+  // reloading would lose the race and resurrect the old transform.
+  // Instead the __dc_reset message handler below only sets a
+  // per-pathname sessionStorage flag and reloads; this startup block
+  // (inject runs at document parse time, before the babel/React starter
+  // mounts and restores) consumes the flag and deletes the key. The key
+  // must be deleted exactly (not by prefix): the cookie-free serve
+  // origin is shared by all public projects, so a prefix sweep would
+  // wipe other projects' saved viewports.
+  var DC_RESET_FLAG = '__dc_reset_pending:' + location.pathname;
+  try {
+    if (sessionStorage.getItem(DC_RESET_FLAG)) {
+      sessionStorage.removeItem(DC_RESET_FLAG);
+      try {
+        localStorage.removeItem('dc-viewport:' + location.pathname);
+      } catch (e) {}
+    }
+  } catch (e) {}
+
+  // ── Console forwarding ──────────────────────────────────────────────
+  ['log', 'warn', 'error'].forEach(function (k) {
+    var orig = console[k];
+    console[k] = function () {
+      var msg = Array.prototype.slice
+        .call(arguments)
+        .map(function (a) {
+          try {
+            return typeof a === 'object' ? JSON.stringify(a) : String(a);
+          } catch (e) {
+            return '[unstringifiable]';
+          }
+        })
+        .join(' ');
+      try {
+        P.postMessage({ __designer2_log: true, type: k, data: msg }, '*');
+      } catch (e) {}
+      orig.apply(console, arguments);
+    };
+  });
+
+  // ── Global error forwarding ─────────────────────────────────────────
+  window.addEventListener(
+    'error',
+    function (e) {
+      var t = e.target;
+      if (t && t !== window && t.tagName) {
+        P.postMessage(
+          {
+            __designer2_log: true,
+            type: 'resource_error',
+            data: t.tagName + ' failed to load: ' + (t.src || t.href || ''),
+          },
+          '*'
+        );
+      } else {
+        P.postMessage(
+          {
+            __designer2_log: true,
+            type: 'error',
+            data:
+              (e.message || 'Error') +
+              ' at ' +
+              (e.filename || '?') +
+              ':' +
+              (e.lineno || 0),
+          },
+          '*'
+        );
+      }
+    },
+    true
+  );
+
+  window.addEventListener('unhandledrejection', function (e) {
+    var r = e.reason;
+    var msg = r instanceof Error ? r.message + ' ' + r.stack : String(r);
+    P.postMessage(
+      { __designer2_log: true, type: 'error', data: 'Unhandled rejection: ' + msg },
+      '*'
+    );
+  });
+
+  // ── Height reporting ────────────────────────────────────────────────
+  function reportHeight() {
+    try {
+      P.postMessage(
+        { type: 'designer2:height', height: document.documentElement.scrollHeight },
+        '*'
+      );
+    } catch (e) {}
+  }
+  if (document.readyState === 'complete') reportHeight();
+  else window.addEventListener('load', reportHeight);
+  if (window.ResizeObserver)
+    new ResizeObserver(reportHeight).observe(document.documentElement);
+
+  // ── Escape key forwarding + canvas-zoom shortcut forwarding ─────────
+  // The host's Designer2Canvas binds Cmd/Ctrl + =/-/0 to step the
+  // preview-canvas zoom, but those keydown events never reach the host
+  // document when focus is inside the iframe (the common case after
+  // clicking into the canvas). Forward them up as __d2_zoom postMessage
+  // so the host's _stepZoom runs regardless of focus.
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      P.postMessage({ type: 'escape-pressed' }, '*');
+      return;
+    }
+    if (!(e.metaKey || e.ctrlKey)) return;
+    var dir = null;
+    if (e.key === '=' || e.key === '+') dir = 'in';
+    else if (e.key === '-') dir = 'out';
+    else if (e.key === '0') dir = 'reset';
+    if (!dir) return;
+    e.preventDefault();
+    P.postMessage({ type: '__d2_zoom', dir: dir }, '*');
+  });
+
+  // ── Remote JS eval (__d2_eval) ──────────────────────────────────────
+  // ── window.genspark.complete() responses (__d2_api_r) ───────────────
+  // ── Tweaks activation (__activate_edit_mode / __deactivate_edit_mode)
+  window.addEventListener('message', function (e) {
+    if (!e.data) return;
+    if (!isAllowedOrigin(e.origin)) return;
+
+    // Remote eval
+    if (e.data.__d2_eval) {
+      var evalId = e.data.id;
+      function respond(payload) {
+        e.source.postMessage(
+          Object.assign(payload, { __d2_eval_r: 1, id: evalId }),
+          e.origin === 'null' ? '*' : e.origin
+        );
+      }
+      try {
+        var result = eval(e.data.code);
+        if (result && typeof result.then === 'function') {
+          result.then(
+            function (v) { respond({ ok: 1, v: JSON.stringify(v) }); },
+            function (err) { respond({ ok: 0, e: String(err) }); }
+          );
+        } else {
+          respond({ ok: 1, v: JSON.stringify(result) });
+        }
+      } catch (err) {
+        respond({ ok: 0, e: String(err) });
+      }
+      return;
+    }
+
+    // Claude API responses (streaming)
+    if (e.data.__d2_api_r) {
+      var req = _d2_pending[e.data.id];
+      if (!req) return;
+      if (e.data.error != null) {
+        clearTimeout(req.t);
+        delete _d2_pending[e.data.id];
+        req.reject(new Error(e.data.error));
+      } else if (e.data.chunk != null) {
+        clearTimeout(req.t);
+        req.t = req.arm();
+        req.text += e.data.chunk;
+      } else if (e.data.done) {
+        clearTimeout(req.t);
+        delete _d2_pending[e.data.id];
+        req.resolve(e.data.text != null ? e.data.text : req.text);
+      }
+      return;
+    }
+
+    // Tweaks activation / deactivation
+    if (e.data.type === '__activate_edit_mode') {
+      _tweaksActive = true;
+      window.dispatchEvent(new CustomEvent('designer2:tweaks-activate'));
+      return;
+    }
+    if (e.data.type === '__deactivate_edit_mode') {
+      _tweaksActive = false;
+      window.dispatchEvent(new CustomEvent('designer2:tweaks-deactivate'));
+      return;
+    }
+
+    // Tweaks value updates from host
+    if (e.data.type === '__edit_mode_set_keys' && e.data.edits) {
+      window.dispatchEvent(
+        new CustomEvent('designer2:tweaks-update', { detail: e.data.edits })
+      );
+      return;
+    }
+
+    // Screenshot capture
+    if (e.data.type === '__d2_screenshot') {
+      _captureScreenshot(e.data.id, !!e.data.hq);
+      return;
+    }
+
+    // Speaker notes request
+    if (e.data.type === '__d2_get_speaker_notes') {
+      _sendSpeakerNotes();
+      return;
+    }
+
+    // Infinite-canvas viewport reset (phase 1) — set the per-pathname
+    // flag and reload; the startup block above deletes the persisted
+    // viewport on the next load, before the starter can restore it.
+    // (Deleting here instead would race the starter's pagehide flush.)
+    if (e.data.type === '__dc_reset') {
+      try {
+        sessionStorage.setItem(DC_RESET_FLAG, '1');
+      } catch (err) {}
+      location.reload();
+      return;
+    }
+
+    // Probe edit mode — relay to the page so LLM-generated code can respond.
+    // Only the page itself knows if it implemented the tweaks protocol; the
+    // inject script must NOT reply unconditionally.
+    if (e.data.type === '__probe_edit_mode') {
+      window.dispatchEvent(new CustomEvent('designer2:probe-edit-mode'));
+      return;
+    }
+
+    // Design Mode activation — Comment + Inspect share this path.
+    // Body cursor swap mirrors Edit mode (line ~1068) so the user sees
+    // a pick-mode affordance the moment they hover into the iframe,
+    // independent of whether the host's overlay highlight is visible
+    // (e.g. at non-100% zoom or in poster mode where the overlay sits
+    // in a different coord space).
+    if (e.data.type === '__DESIGNER_ACTIVATE') {
+      _dmActive = true;
+      if (_dmOriginalBodyCursor === null) {
+        _dmOriginalBodyCursor = document.body.style.cursor;
+      }
+      document.body.style.cursor = 'crosshair';
+      return;
+    }
+    if (e.data.type === '__DESIGNER_DEACTIVATE') {
+      _dmActive = false;
+      if (_dmOriginalBodyCursor !== null) {
+        document.body.style.cursor = _dmOriginalBodyCursor || '';
+        _dmOriginalBodyCursor = null;
+      }
+      return;
+    }
+  });
+
+  // ── window.genspark.complete() (with window.claude.complete alias) ──
+  // The proxy routes to whichever cheap model the backend picks
+  // (claude-haiku, gpt-nano, etc.) — `genspark.complete` is the
+  // brand-correct name; `claude.complete` is kept as an alias so any
+  // artifact ported in from claude.ai/design (Tiffany) keeps working.
+  var _d2_pending = {};
+  var _d2_seq = 0;
+  var _d2_timeout = 30000;
+  var _tweaksActive = false;
+
+  window.genspark = {
+    complete: function (body) {
+      // An AgentBase build preview (opaque origin) asks over its bridge
+      // session, so only the document the editor loaded gets an answer.
+      if (typeof window.__agentdbPreviewComplete === 'function') {
+        return window.__agentdbPreviewComplete(body);
+      }
+      return new Promise(function (resolve, reject) {
+        var id = 'd2_' + ++_d2_seq;
+        var arm = function () {
+          return setTimeout(function () {
+            delete _d2_pending[id];
+            reject(new Error('genspark.complete: timeout after ' + _d2_timeout / 1000 + 's'));
+          }, _d2_timeout);
+        };
+        var timer = arm();
+        _d2_pending[id] = { resolve: resolve, reject: reject, text: '', t: timer, arm: arm };
+        try {
+          P.postMessage({ __d2_api: true, id: id, body: body }, '*');
+        } catch (err) {
+          clearTimeout(timer);
+          delete _d2_pending[id];
+          reject(err);
+        }
+      });
+    },
+    // Ask the Designer V2 host to open another file from the same project as a
+    // new canvas tab. Used by multi-poster gallery pages so clicking a card
+    // keeps the user inside Designer V2 (poster toolbar / regen / edit all
+    // still work) instead of yanking them to a raw /api/designer2/serve URL.
+    // Returns true if the postMessage was dispatched (i.e. we have a parent
+    // frame to talk to), false otherwise — callers can fall back to the link's
+    // own href when this returns false, so the same gallery works standalone.
+    openFile: function (path) {
+      if (!path || typeof path !== 'string' || P === window) return false;
+      try {
+        P.postMessage({ type: 'designer2:open-file', path: path }, '*');
+        return true;
+      } catch (_e) {
+        return false;
+      }
+    },
+  };
+  // Tiffany-compat alias — same object, both names accepted.
+  window.claude = window.genspark;
+
+  // ── window.omelette.writeFile (sidecar persistence for starters) ────
+  // Starter components like image_slot.js persist user state to a
+  // ``*.state.json`` sidecar (e.g. .image-slots.state.json on image drop).
+  // Tiffany exposes this as window.omelette.writeFile. We mirror the API
+  // so the same starter source works without modification. Server-side
+  // path validation lives at /api/designer2/state/{project_id}; this
+  // shim is the iframe-side bridge.
+  window.omelette = window.omelette || {};
+  if (!window.omelette.writeFile) {
+    window.omelette.writeFile = async function (path, content) {
+      // Project id comes from the iframe URL pattern enforced by the
+      // service worker + backend routes: /api/designer2/serve/<pid>/...
+      // No template substitution needed → inject stays static + cached.
+      var m = window.location.pathname.match(
+        /\/api\/designer2\/serve\/([^/]+)/,
+      );
+      if (!m) {
+        throw new Error('omelette.writeFile: no project_id in iframe URL');
+      }
+      var url = '/api/designer2/state/' + encodeURIComponent(m[1]);
+      var res = await fetch(url, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ path: path, content: String(content) }),
+      });
+      if (!res.ok) {
+        var detail = '';
+        try { detail = (await res.json()).detail || ''; } catch (_e) {}
+        throw new Error(
+          'omelette.writeFile failed: ' + res.status +
+            (detail ? ' — ' + detail : ''),
+        );
+      }
+      var body = await res.json();
+      // Notify parent → syncFromRemote so the FE's IDB mirror catches up.
+      try {
+        P.postMessage(
+          { type: 'omelette:write-success', path: path },
+          '*',
+        );
+      } catch (_e) {}
+      return body;
+    };
+  }
+
+  // ── Screenshot capture ──────────────────────────────────────────────
+  var _html2canvasLoaded = false;
+  var _html2canvasLoading = false;
+
+  var _html2canvasLoadError = null;
+
+  function _loadHtml2Canvas(cb) {
+    if (_html2canvasLoaded && window.html2canvas) { cb(); return; }
+    if (_html2canvasLoadError) { cb(_html2canvasLoadError); return; }
+    if (_html2canvasLoading) {
+      var check = setInterval(function () {
+        if (_html2canvasLoaded) { clearInterval(check); cb(); }
+        else if (_html2canvasLoadError) { clearInterval(check); cb(_html2canvasLoadError); }
+      }, 100);
+      return;
+    }
+    _html2canvasLoading = true;
+    var s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+    s.onload = function () { _html2canvasLoaded = true; _html2canvasLoading = false; cb(); };
+    s.onerror = function () {
+      _html2canvasLoadError = new Error('Failed to load html2canvas');
+      _html2canvasLoading = false;
+      cb(_html2canvasLoadError);
+    };
+    document.head.appendChild(s);
+  }
+
+  function _captureScreenshot(requestId, hq) {
+    _loadHtml2Canvas(function (err) {
+      if (err) {
+        P.postMessage({ type: '__d2_screenshot_result', id: requestId, error: err.message }, '*');
+        return;
+      }
+      try {
+        var body = document.body;
+        // Pre-flight: refuse to capture if the body has zero dimensions.
+        // html2canvas would synthesize a 0×0 canvas and `toDataURL()` on
+        // a 0-dimension canvas returns the literal "data:," (per HTML
+        // spec) which decodes to 0 bytes and silently writes empty files
+        // to git. Fail loudly instead so the LLM gets a real error to
+        // act on (e.g. wait for content to load, or pick a different
+        // capture target).
+        var sw = body ? body.scrollWidth : 0;
+        var sh = body ? body.scrollHeight : 0;
+        if (!sw || !sh) {
+          P.postMessage({
+            type: '__d2_screenshot_result',
+            id: requestId,
+            error:
+              'preview body has zero dimensions (scrollWidth=' +
+              sw +
+              ', scrollHeight=' +
+              sh +
+              '); content may not be loaded yet',
+          }, '*');
+          return;
+        }
+        // Non-hq: cap output dimension at 1600px to keep file size reasonable
+        // for long pages. hq preserves full devicePixelRatio resolution.
+        var maxDim = Math.max(sw, sh, 1);
+        var scale = hq
+          ? (window.devicePixelRatio || 1)
+          : Math.min(1, 1600 / maxDim);
+        var mime = hq ? 'image/png' : 'image/jpeg';
+        var quality = hq ? undefined : 0.85;
+        window.html2canvas(body, {
+          useCORS: true,
+          allowTaint: true,
+          scale: scale,
+          logging: false,
+        }).then(function (canvas) {
+          // Defense in depth: even with non-zero body dims, html2canvas
+          // can still produce a 0×0 canvas (e.g. fixed-position root,
+          // display:contents on body). `toDataURL` on a 0-dim canvas
+          // returns "data:," — short-circuit before postMessage so the
+          // LLM never sees ok=true with 0 bytes.
+          if (!canvas.width || !canvas.height) {
+            P.postMessage({
+              type: '__d2_screenshot_result',
+              id: requestId,
+              error:
+                'html2canvas produced empty canvas (' +
+                canvas.width +
+                'x' +
+                canvas.height +
+                ')',
+            }, '*');
+            return;
+          }
+          var dataUrl = canvas.toDataURL(mime, quality);
+          // toDataURL contract: a valid data URL is at minimum
+          // "data:image/<fmt>;base64,<some-base64>". The literal
+          // "data:," (canvas spec fallback) and any payload with an
+          // empty base64 segment must be rejected here.
+          var commaIdx = dataUrl.indexOf(',');
+          var b64Len = commaIdx >= 0 ? dataUrl.length - commaIdx - 1 : 0;
+          if (dataUrl === 'data:,' || b64Len < 32) {
+            P.postMessage({
+              type: '__d2_screenshot_result',
+              id: requestId,
+              error:
+                'toDataURL returned empty payload (length=' +
+                b64Len +
+                '); body=' +
+                sw +
+                'x' +
+                sh +
+                ', canvas=' +
+                canvas.width +
+                'x' +
+                canvas.height,
+            }, '*');
+            return;
+          }
+          P.postMessage({
+            type: '__d2_screenshot_result',
+            id: requestId,
+            data: dataUrl,
+            hq: !!hq,
+          }, '*');
+        }).catch(function (captureErr) {
+          P.postMessage({ type: '__d2_screenshot_result', id: requestId, error: String(captureErr) }, '*');
+        });
+      } catch (syncErr) {
+        P.postMessage({ type: '__d2_screenshot_result', id: requestId, error: String(syncErr) }, '*');
+      }
+    });
+  }
+
+  // ── Speaker Notes ────────────────────────────────────────────────────
+  // Extract notes from <script type="application/json" id="speaker-notes">
+  // and forward slideIndexChanged events to the parent.
+  function _sendSpeakerNotes() {
+    var notesEl = document.getElementById('speaker-notes');
+    var notes = [];
+    if (notesEl) {
+      try {
+        var parsed = JSON.parse(notesEl.textContent);
+        if (Array.isArray(parsed)) notes = parsed;
+      } catch (e) { /* ignore parse errors */ }
+    }
+    P.postMessage({ speakerNotes: notes }, '*');
+  }
+
+  // Forward slideIndexChanged from slide decks (e.g. Reveal.js)
+  // so the parent SpeakerNotes panel can track the current slide.
+  window.addEventListener('message', function (e) {
+    if (e.data && typeof e.data.slideIndexChanged === 'number' && e.source === window) {
+      P.postMessage({ slideIndexChanged: e.data.slideIndexChanged }, '*');
+    }
+  });
+
+  // Also listen for Reveal.js-style events directly
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.Reveal) {
+      try {
+        window.Reveal.on('slidechanged', function (ev) {
+          var idx = ev.indexh != null ? ev.indexh : 0;
+          P.postMessage({ slideIndexChanged: idx }, '*');
+        });
+      } catch (e) { /* ignore */ }
+    }
+  });
+
+  // ── Design Mode ─────────────────────────────────────────────────────
+  var _ccSeq = 1;
+  var _dmActive = false;
+  var _dmOriginalBodyCursor = null;
+
+  function ccStamp(el) {
+    if (!el.getAttribute('data-cc-id')) {
+      el.setAttribute('data-cc-id', 'cc-' + _ccSeq++);
+    }
+    return el.getAttribute('data-cc-id');
+  }
+
+  function domAncestry(el, limit) {
+    var chain = [];
+    var cur = el;
+    for (var i = 0; i < (limit || 6) && cur && cur !== document.body; i++) {
+      var tag = cur.tagName.toLowerCase();
+      var elId = cur.id ? '#' + cur.id : '';
+      var cls =
+        cur.className && typeof cur.className === 'string'
+          ? '.' + cur.className.split(' ').slice(0, 2).join('.')
+          : '';
+      var label = cur.getAttribute('data-screen-label');
+      var labelStr = label ? '[' + label + ']' : '';
+      chain.push(tag + elId + cls + labelStr);
+      cur = cur.parentElement;
+    }
+    return chain.join(' > ');
+  }
+
+  document.addEventListener(
+    'click',
+    function (ev) {
+      if (!_dmActive) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      var el = ev.target;
+      P.postMessage(
+        {
+          type: '__DESIGNER_ELEMENT_SELECTED__',
+          data: {
+            ccId: ccStamp(el),
+            dom: domAncestry(el),
+            tag: el.tagName.toLowerCase(),
+            text: (el.textContent || '').slice(0, 80).trim(),
+            rect: el.getBoundingClientRect().toJSON(),
+          },
+        },
+        '*'
+      );
+    },
+    true
+  );
+
+  document.addEventListener(
+    'mouseover',
+    function (ev) {
+      if (!_dmActive) return;
+      var el = ev.target;
+      ccStamp(el);
+      P.postMessage(
+        {
+          type: '__DESIGNER_ELEMENT_HOVERED__',
+          data: {
+            ccId: el.getAttribute('data-cc-id'),
+            dom: domAncestry(el),
+            rect: el.getBoundingClientRect().toJSON(),
+          },
+        },
+        '*'
+      );
+    },
+    true
+  );
+
+  // ══════════════════════════════════════════════════════════════════════
+  // Edit / Knobs mode
+  //
+  // Mirrors Claude Design's "Edit" button flow (captured via CDP on
+  // claude.ai/design): click an element → right-side host panel renders
+  // Typography / Size / Box (and Layout / Image when applicable) sections;
+  // user drags a value → __knobsApply mutates inline style; on exit the host
+  // calls __knobsGetAllChanged to build a natural-language "Apply N direct
+  // edits" prompt sent to the LLM.
+  //
+  // Text editing is a sub-case: clicking a text element also flips it to
+  // contenteditable with the same purple outline, so users can type directly
+  // and that edit is committed alongside the style changes.
+  // ══════════════════════════════════════════════════════════════════════
+
+  var _editActive = false;
+  // Saved body cursor value from before __enterEditMode overwrote it with
+  // 'crosshair'. Restored on __exitEditMode so any pre-existing inline
+  // cursor (e.g. source has <body style="cursor:pointer">) isn't lost.
+  var _editOriginalBodyCursor = null;
+  // Array of {el, selector} so host can render the selected element's
+  // context panel. Kept as an array to leave room for future multi-select
+  // parity with Claude Design (our MVP only ever has one entry).
+  var _editSelected = [];
+  // Runtime overlays and their state.
+  var _editHoverOverlay = null;
+  var _editSelectedOverlay = null;
+  // Text-edit sub-state (set when the selected element is a text node).
+  var _editTextCurrentEl = null;
+  var _editTextOriginalText = null;
+  var _editTextOriginalCE = null;
+  var _editTextOriginalOutline = null;
+  var _editTextOriginalOutlineOffset = null;
+  // Accumulated text-edit changes across the whole session. When the
+  // user edits text on element A then clicks B, A's change must be
+  // captured here before _editFinishTextEdit nulls _editTextCurrentEl,
+  // otherwise it's silently dropped from the exit prompt.
+  var _editTextChanges = [];
+  // Saved cssText baseline for Discard / diff. Each entry: {el, cssText, written}.
+  // written is nulled until __knobsMarkWritten flips it to the latest on-disk
+  // value, so the next __knobsGetAllChanged diff is relative to disk.
+  var _knobsSaved = [];
+
+  // Tiffany-parity §23 — parse a stamped `data-om-id` value into
+  // `{srcVer, key}`. New format is `<8-hex-char-hash>:<key>`; legacy
+  // unversioned values pass through as `{srcVer: null, key: <raw>}`.
+  // The 8-hex strict prefix prevents accidental splits on legacy ids
+  // like `om-script-6` (no leading 8-hex chars) and on text-id values
+  // like `txt:foo.jsx:120:131` (prefix `txt` is not 8 hex chars).
+  var _OM_VER_RE = /^([0-9a-f]{8}):(.+)$/;
+  function _parseOmIdStamp(raw) {
+    if (raw == null) return { srcVer: null, key: null };
+    var m = _OM_VER_RE.exec(raw);
+    if (m) return { srcVer: m[1], key: m[2] };
+    return { srcVer: null, key: raw };
+  }
+  // Current src-ver from <html data-src-ver>. Used for stale-stamp
+  // detection — see dispatcher.ts.
+  function _readCurrentSrcVer() {
+    try {
+      return document.documentElement.getAttribute('data-src-ver') || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function _editCreateOverlay(color) {
+    var d = document.createElement('div');
+    d.style.cssText =
+      'position:fixed;pointer-events:none;border:2px solid ' + color +
+      ';border-radius:4px;z-index:99999;transition:all 0.1s ease;display:none;';
+    d.setAttribute('data-designer2-overlay', '1');
+    document.body.appendChild(d);
+    return d;
+  }
+
+  function _editPositionOverlay(overlay, el) {
+    var r = el.getBoundingClientRect();
+    overlay.style.left = (r.left - 2) + 'px';
+    overlay.style.top = (r.top - 2) + 'px';
+    overlay.style.width = (r.width + 4) + 'px';
+    overlay.style.height = (r.height + 4) + 'px';
+    overlay.style.display = 'block';
+  }
+
+  // ── Helpers ──────────────────────────────────────────────────────────
+  function _editIsTextElement(el) {
+    if (!el || el === document.body || el === document.documentElement) return false;
+    if (el.namespaceURI && el.namespaceURI.indexOf('svg') >= 0) return false;
+    var t = (el.innerText || el.textContent || '').trim();
+    if (!t) return false;
+    // Direct-text node OR leaf element with text.
+    for (var i = 0; i < el.childNodes.length; i++) {
+      var n = el.childNodes[i];
+      if (n.nodeType === 3 && n.textContent.trim().length > 0) return true;
+    }
+    return el.children.length === 0;
+  }
+
+  function _editFallbackSelector(el) {
+    if (el.id) {
+      try {
+        var idSel = '#' + (window.CSS && CSS.escape ? CSS.escape(el.id) : el.id);
+        if (document.querySelectorAll(idSel).length === 1) return idSel;
+      } catch (e) {}
+    }
+    if (el === document.body) return 'body';
+    var parent = el.parentNode;
+    if (!parent || parent.nodeType !== 1) return el.tagName.toLowerCase();
+    var siblings = Array.prototype.slice.call(parent.children);
+    var index = siblings.indexOf(el);
+    return _editFallbackSelector(parent) + ' > ' + el.tagName.toLowerCase()
+      + ':nth-child(' + (index + 1) + ')';
+  }
+
+  function _editPickSelector(el) {
+    // Never use data-cc-id here. cc-id is a runtime handle stamped by
+    // Design Mode and stripped by __serializeDocument, so it's not
+    // present in saved HTML / source files. The LLM couldn't resolve it.
+    // A structural CSS path (id if unique, else nth-child chain from body)
+    // is what survives the round-trip.
+    return _editFallbackSelector(el);
+  }
+
+  // ── Context for host panel ──────────────────────────────────────────
+  var _editStyleProps = [
+    'display', 'position', 'width', 'height',
+    'minWidth', 'maxWidth', 'minHeight', 'maxHeight',
+    'padding', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
+    'margin', 'marginTop', 'marginRight', 'marginBottom', 'marginLeft',
+    'borderWidth', 'borderStyle', 'borderColor', 'borderRadius',
+    'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth',
+    'borderTopLeftRadius', 'borderTopRightRadius',
+    'borderBottomRightRadius', 'borderBottomLeftRadius',
+    'backgroundColor', 'backgroundImage', 'backgroundSize',
+    'backgroundPosition', 'objectFit',
+    'color', 'fontSize', 'fontWeight', 'fontFamily', 'fontStyle',
+    'lineHeight', 'letterSpacing', 'textAlign', 'textDecoration', 'textTransform',
+    'gap', 'flexDirection', 'justifyContent', 'alignItems', 'flexWrap',
+    'opacity', 'overflow', 'boxShadow', 'transform',
+    'gridTemplateColumns', 'gridTemplateRows',
+    'fill', 'stroke', 'strokeWidth',
+  ];
+
+  // Diff computed styles against a fresh element of the same tag; returns
+  // only the props that differ. Don't set inline style on the temp —
+  // `position` is in the list and would skew the baseline.
+  //
+  // CSSStyleDeclaration is live — if we read `comp[p]` AFTER appending the
+  // temp element, structural pseudo-class selectors (e.g. :last-child,
+  // :nth-child) relative to body would return values that reflect the
+  // post-mutation state. Snapshot the node's props first into a plain
+  // object, THEN append the temp.
+  function _editNonDefaultStyles(node) {
+    var compLive = window.getComputedStyle(node);
+    var compSnap = {};
+    for (var si = 0; si < _editStyleProps.length; si++) {
+      compSnap[_editStyleProps[si]] = compLive[_editStyleProps[si]];
+    }
+    var temp = document.createElement(node.tagName);
+    temp.style.cssText = 'visibility:hidden;pointer-events:none;';
+    document.body.appendChild(temp);
+    var def = window.getComputedStyle(temp);
+    var out = {};
+    for (var i = 0; i < _editStyleProps.length; i++) {
+      var p = _editStyleProps[i];
+      var v = compSnap[p];
+      if (v && v !== def[p]) out[p] = v;
+    }
+    temp.remove();
+    return out;
+  }
+
+  function _editRectOf(node) {
+    var r = node.getBoundingClientRect();
+    return {
+      x: Math.round(r.left),
+      y: Math.round(r.top),
+      w: Math.round(r.width),
+      h: Math.round(r.height),
+    };
+  }
+
+  // Font families actually loaded in this design (via @font-face / the Font
+  // Loading API), deduped and sorted. Feeds the Font combobox's suggestions so
+  // the picker searches THIS design's real fonts, not a generic list. System /
+  // generic families aren't FontFace objects — the frontend adds web-safe
+  // fallbacks on top.
+  function _editAvailableFonts() {
+    var seen = {};
+    try {
+      document.fonts.forEach(function (ff) {
+        var fam = (ff.family || '').replace(/["']/g, '').trim();
+        if (fam) seen[fam] = true;
+      });
+    } catch (e) {
+      // FontFaceSet unavailable — frontend falls back to its curated list.
+    }
+    return Object.keys(seen).sort();
+  }
+
+  // Rewrite relative url()s in a CSS rule to absolute (against the sheet URL)
+  // so @font-face src still resolves once the rule is moved to the parent doc.
+  function _editAbsUrls(css, base) {
+    return css.replace(/url\((['"]?)([^'")]+)\1\)/g, function (m, q, u) {
+      if (/^(data:|https?:|\/\/)/.test(u)) return m;
+      try {
+        return 'url("' + new URL(u, base).href + '")';
+      } catch (e) {
+        return m;
+      }
+    });
+  }
+
+  // CSS that reproduces this design's @font-face declarations, so the edit
+  // panel (which lives in the PARENT document) can preview each family in its
+  // real typeface. Cross-origin font-CDN sheets (e.g. Google Fonts) are pulled
+  // in via @import (their rules aren't readable); readable same-origin
+  // @font-face rules are inlined with their url()s absolutized. Capped so a
+  // pathological stylesheet can't bloat the context.
+  function _editFontFaceCss() {
+    var imports = [];
+    var faces = [];
+    var sheets = document.styleSheets;
+    for (var i = 0; i < sheets.length; i++) {
+      var sheet = sheets[i];
+      var rules = null;
+      try {
+        rules = sheet.cssRules;
+      } catch (e) {
+        rules = null;
+      }
+      if (rules) {
+        for (var j = 0; j < rules.length; j++) {
+          if (rules[j].type === 5 /* CSSFontFaceRule */) {
+            faces.push(_editAbsUrls(rules[j].cssText, sheet.href || document.baseURI));
+          }
+        }
+      } else if (
+        sheet.href &&
+        /(fonts\.googleapis\.com|fonts\.gstatic\.com|use\.typekit\.net|fast\.fonts\.net)/.test(
+          sheet.href
+        )
+      ) {
+        imports.push('@import url("' + sheet.href + '");');
+      }
+    }
+    return (imports.join('') + faces.join('')).slice(0, 40000);
+  }
+
+  window.__knobsGetContext = function () {
+    var availableFonts = _editAvailableFonts();
+    var fontFaceCss = _editFontFaceCss();
+    return JSON.stringify(_editSelected.map(function (s) {
+      var el = s.el;
+      var styles = _editNonDefaultStyles(el);
+      var cs = window.getComputedStyle(el);
+      // Props that zero-diff out against the same-tag scratch temp — either
+      // inherited from an ancestor (color, font*, text-align, text-transform)
+      // or matching the tag's UA default (bold <strong>, italic <em>,
+      // underlined <a>) — backfill from computed so the panel's selects reflect
+      // the real render. The frontend maps text-align's initial 'start'/'end'
+      // onto left/right.
+      if (!styles.color && cs.color) styles.color = cs.color;
+      if (!styles.fontFamily && cs.fontFamily) styles.fontFamily = cs.fontFamily;
+      if (!styles.fontSize && cs.fontSize) styles.fontSize = cs.fontSize;
+      if (!styles.fontWeight && cs.fontWeight) styles.fontWeight = cs.fontWeight;
+      if (!styles.fontStyle && cs.fontStyle) styles.fontStyle = cs.fontStyle;
+      if (!styles.textAlign && cs.textAlign) styles.textAlign = cs.textAlign;
+      if (!styles.textTransform && cs.textTransform) {
+        styles.textTransform = cs.textTransform;
+      }
+      if (!styles.textDecoration && cs.textDecorationLine) {
+        styles.textDecoration = cs.textDecorationLine;
+      }
+      if (el === document.body) {
+        var directBg = cs.backgroundColor;
+        if (directBg && directBg !== 'rgba(0, 0, 0, 0)') {
+          styles.backgroundColor = directBg;
+        }
+      }
+      var attrs = {};
+      for (var i = 0; i < el.attributes.length; i++) {
+        var a = el.attributes[i];
+        if (a.name !== 'style') {
+          attrs[a.name] = (a.value || '').slice(0, 200);
+        }
+      }
+      return {
+        selector: s.selector,
+        tag: el.tagName.toLowerCase(),
+        attrs: attrs,
+        styles: styles,
+        inlineStyle: (el.getAttribute('style') || '').slice(0, 400),
+        rect: _editRectOf(el),
+        innerHTML: el.innerHTML.slice(0, 1000),
+        isText: _editIsTextElement(el),
+        availableFonts: availableFonts,
+        fontFaceCss: fontFaceCss,
+      };
+    }));
+  };
+
+  // Save cssText for selected + ancestors up to 4 deep so Discard can
+  // revert nested applyFn changes too (e.g. Size knob walks up to set
+  // parent width). APPENDS entries rather than replacing: reselecting
+  // must preserve earlier elements' baselines so their diffs survive
+  // into __knobsGetAllChanged when the user exits after touching
+  // multiple elements.
+  function _knobsAlreadySaved(el) {
+    for (var i = 0; i < _knobsSaved.length; i++) {
+      if (_knobsSaved[i].el === el) return true;
+    }
+    return false;
+  }
+  window.__knobsSaveState = function () {
+    _editSelected.forEach(function (s) {
+      if (!_knobsAlreadySaved(s.el)) {
+        _knobsSaved.push({ el: s.el, cssText: s.el.style.cssText });
+      }
+      var cur = s.el.parentElement;
+      for (var i = 0; i < 4 && cur && cur !== document.body; i++) {
+        if (!_knobsAlreadySaved(cur)) {
+          _knobsSaved.push({ el: cur, cssText: cur.style.cssText });
+        }
+        cur = cur.parentElement;
+      }
+    });
+  };
+
+  window.__knobsRestoreState = function () {
+    _knobsSaved.forEach(function (s) { s.el.style.cssText = s.cssText; });
+    _knobsSaved = [];
+  };
+
+  function _knobsParseCss(t) {
+    var m = {};
+    (t || '').split(';').forEach(function (d) {
+      var c = d.indexOf(':');
+      if (c < 0) return;
+      var k = d.slice(0, c).trim();
+      var v = d.slice(c + 1).trim();
+      if (k && v) m[k] = v;
+    });
+    return m;
+  }
+
+  // Returns [{selector, cssText}] — inline-style diffs since selection or
+  // since last __knobsMarkWritten. Skips text-edit chrome props so the
+  // outline/offset never surface as a user edit. body IS included —
+  // LLMs can find `body` in the source and apply inline style there.
+  //
+  // Detects added, modified, AND removed properties: iterating only
+  // `after` would miss deletions (baseline had a key, user cleared it).
+  // Removed props are reported as `k: initial` so the LLM knows to
+  // delete the rule from the source.
+  window.__knobsGetAllChanged = function () {
+    var out = [];
+    _knobsSaved.forEach(function (s) {
+      var base = s.written != null ? s.written : s.cssText;
+      var before = _knobsParseCss(base);
+      var after = _knobsParseCss(s.el.style.cssText);
+      var parts = [];
+      var seen = {};
+      for (var k in after) {
+        seen[k] = true;
+        if (k === 'outline' || k === 'outline-offset') continue;
+        if (after[k] !== before[k]) parts.push(k + ': ' + after[k]);
+      }
+      for (var k2 in before) {
+        if (seen[k2]) continue;
+        if (k2 === 'outline' || k2 === 'outline-offset') continue;
+        parts.push(k2 + ': initial');
+      }
+      if (!parts.length) return;
+      out.push({
+        selector: _editPickSelector(s.el),
+        cssText: parts.join('; '),
+      });
+    });
+    return JSON.stringify(out);
+  };
+
+  window.__knobsMarkWritten = function () {
+    _knobsSaved.forEach(function (s) { s.written = s.el.style.cssText; });
+  };
+
+  // Host eval path: `new Function('return ' + applyFnStr)()` compiles the
+  // section's applyFn source and we call it with the parsed props against
+  // each currently-selected element.
+  window.__knobsApply = function (applyFnStr, propsJson) {
+    try {
+      var props = JSON.parse(propsJson);
+      var fn = new Function('return ' + applyFnStr)();
+      _editSelected.forEach(function (s) { fn(props, s.el); });
+    } catch (e) {
+      console.error('[designer2] knobs apply error:', e);
+    }
+  };
+
+  window.__knobsSelectBody = function () {
+    if (_editSelectedOverlay) _editSelectedOverlay.style.display = 'none';
+    _editFinishTextEdit();
+    _editSelected = [{ el: document.body, selector: 'body' }];
+    _editEmitSelection(document.body, 'body', false);
+    window.__knobsSaveState();
+  };
+
+  // ── Text-edit sub-state ──────────────────────────────────────────────
+  function _editFinishTextEdit() {
+    var el = _editTextCurrentEl;
+    if (!el) return;
+    // Commit the change to the session accumulator BEFORE we null state,
+    // so subsequent clicks on other text elements don't drop this edit.
+    try {
+      // Issue #28304 Piece 3-A: use `textContent` not `innerText` so
+      // the captured "before" / "after" preserve source whitespace
+      // (newlines + indentation). Otherwise the dispatcher's
+      // `ledger.canApply` compares innerText (CSS-collapsed) against
+      // the textRun's raw source bytes and ALWAYS bails on indented
+      // multi-line text (`<p>\n   X\n  </p>` is extremely common).
+      // Bail-to-LLM rate drops from ~30% to ~10% on real designer2
+      // pages once this lands.
+      var now = el.textContent || '';
+      if (_editTextOriginalText != null && now !== _editTextOriginalText) {
+        // Issue #28304 Piece 2: stamp omId / omTextId alongside the
+        // CSS selector so the source-map dispatcher can pick `text` /
+        // `srcmap` cases. Reads pre-stamped attrs from the BE serve
+        // pipeline (`stamp_om_ids`); falls back to null when absent
+        // (the legacy bail-babel path still works on `selector`).
+        var _parsedTe = _parseOmIdStamp(el.getAttribute('data-om-id'));
+        // `data-om-text` is the JSX overlay marker; `data-om-text-id` is
+        // the BE-stamper marker. Both encode `txt:<file>:<start>:<end>`.
+        // Also look one level into descendants: when user clicks a JSX
+        // parent (`<div>{text}</div>`), the __OmT wrapper is a span
+        // CHILD of the clicked div, not the div itself. Pick it up if
+        // exactly one __OmT descendant matches the edited textContent.
+        var omTextIdAttr = el.getAttribute('data-om-text-id')
+          || el.getAttribute('data-om-text')
+          || null;
+        if (!omTextIdAttr) {
+          try {
+            var nested = el.querySelectorAll('[data-om-text]');
+            if (nested.length === 1) {
+              omTextIdAttr = nested[0].getAttribute('data-om-text');
+            }
+          } catch (e) {}
+        }
+        _editTextChanges.push({
+          selector: _editPickSelector(el),
+          omId: _parsedTe.key,
+          omIdSrcVer: _parsedTe.srcVer,
+          currentSrcVer: _readCurrentSrcVer(),
+          omTextId: omTextIdAttr,
+          originalText: _editTextOriginalText,
+          newText: now,
+        });
+      }
+    } catch (e) {}
+    try {
+      if (_editTextOriginalCE == null) el.removeAttribute('contenteditable');
+      else el.setAttribute('contenteditable', _editTextOriginalCE);
+      el.style.outline = _editTextOriginalOutline || '';
+      el.style.outlineOffset = _editTextOriginalOutlineOffset || '';
+    } catch (e) {}
+    _editTextCurrentEl = null;
+    _editTextOriginalText = null;
+    _editTextOriginalCE = null;
+    _editTextOriginalOutline = null;
+    _editTextOriginalOutlineOffset = null;
+  }
+
+  function _editBeginTextEdit(el) {
+    _editFinishTextEdit();
+    _editTextCurrentEl = el;
+    // Issue #28304 Piece 3-A: see `_editFinishTextEdit` above. `textContent`
+    // preserves source whitespace so canApply's byte-level equality
+    // check against the sidecar's textRun bytes can succeed for
+    // indented multi-line elements.
+    _editTextOriginalText = el.textContent || '';
+    _editTextOriginalCE = el.hasAttribute('contenteditable')
+      ? el.getAttribute('contenteditable')
+      : null;
+    _editTextOriginalOutline = el.style.outline;
+    _editTextOriginalOutlineOffset = el.style.outlineOffset;
+    el.setAttribute('contenteditable', 'true');
+    el.style.outline = '2px solid #8B5CF6';
+    el.style.outlineOffset = '2px';
+    try { el.focus(); } catch (e) {}
+  }
+
+  // Emit a selection-changed signal to host via postMessage. Host reacts
+  // by calling __knobsGetContext and rendering the right-side panel.
+  function _editEmitSelection(el, selector, isText) {
+    try {
+      var _parsedSel = _parseOmIdStamp(el.getAttribute('data-om-id'));
+      P.postMessage({
+        type: '__DESIGNER_KNOBS_SELECTED__',
+        data: {
+          selector: selector,
+          // Issue #28304 Piece 2 — pre-stamped at serve time
+          // (`stamp_om_ids`). Null on legacy / unstamped pages.
+          // §23 src-ver: prefix parsed off here so downstream
+          // sidecar lookups still receive the bare entry key
+          // (`om-<tag>-<n>`). The version comes back through
+          // `omIdSrcVer` + `currentSrcVer` for stale-stamp
+          // detection in the dispatcher.
+          omId: _parsedSel.key,
+          omIdSrcVer: _parsedSel.srcVer,
+          currentSrcVer: _readCurrentSrcVer(),
+          omTextId: el.getAttribute('data-om-text-id')
+            || el.getAttribute('data-om-text')
+            || (function () {
+                // Fall back to a single __OmT descendant (JSX overlay
+                // wraps the text inside its parent JSX element).
+                try {
+                  var nested = el.querySelectorAll('[data-om-text]');
+                  if (nested.length === 1) return nested[0].getAttribute('data-om-text');
+                } catch (e) {}
+                return null;
+              })(),
+          tag: el.tagName.toLowerCase(),
+          rect: _editRectOf(el),
+          isText: isText,
+          originalText: isText ? _editTextOriginalText : null,
+        },
+      }, '*');
+    } catch (e) {}
+  }
+
+  // ── Event wiring ─────────────────────────────────────────────────────
+  document.addEventListener('mousemove', function (e) {
+    if (!_editActive || !_editHoverOverlay) return;
+    var el = null;
+    try {
+      if (document.elementFromPoint) {
+        el = document.elementFromPoint(e.clientX, e.clientY);
+      }
+    } catch (err) {}
+    if (!el || el === document.body || el === document.documentElement) {
+      _editHoverOverlay.style.display = 'none';
+      return;
+    }
+    // Don't double-highlight the currently-selected element.
+    if (_editSelected.some(function (s) { return s.el === el; })) {
+      _editHoverOverlay.style.display = 'none';
+      return;
+    }
+    _editPositionOverlay(_editHoverOverlay, el);
+  });
+
+  document.addEventListener('mouseleave', function () {
+    if (!_editActive || !_editHoverOverlay) return;
+    _editHoverOverlay.style.display = 'none';
+  });
+
+  document.addEventListener('click', function (ev) {
+    if (!_editActive) return;
+    // Click inside the text-editing element: let the browser handle caret
+    // placement / text selection naturally.
+    if (_editTextCurrentEl && (ev.target === _editTextCurrentEl
+        || _editTextCurrentEl.contains(ev.target))) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (_editHoverOverlay) _editHoverOverlay.style.display = 'none';
+    _editFinishTextEdit();
+
+    var el = null;
+    try {
+      if (document.elementFromPoint) {
+        el = document.elementFromPoint(ev.clientX, ev.clientY);
+      }
+    } catch (err) {}
+    if (!el) el = ev.target;
+    if (!el || el === document.body || el === document.documentElement) {
+      if (_editSelectedOverlay) _editSelectedOverlay.style.display = 'none';
+      return;
+    }
+
+    var selector = _editPickSelector(el);
+    _editSelected = [{ el: el, selector: selector }];
+    window.__knobsSaveState();
+
+    var isText = _editIsTextElement(el);
+    if (isText) {
+      // Text-edit sub-case: element becomes contenteditable with outline-on-element;
+      // the selected overlay hides because the element's own outline is the
+      // selection affordance.
+      if (_editSelectedOverlay) _editSelectedOverlay.style.display = 'none';
+      _editBeginTextEdit(el);
+    } else {
+      if (!_editSelectedOverlay) _editSelectedOverlay = _editCreateOverlay('#8B5CF6');
+      _editPositionOverlay(_editSelectedOverlay, el);
+    }
+    _editEmitSelection(el, selector, isText);
+  }, true);
+
+  // ── Public mode-toggle API ───────────────────────────────────────────
+  window.__enterEditMode = function () {
+    _editActive = true;
+    _editOriginalBodyCursor = document.body.style.cursor;
+    document.body.style.cursor = 'crosshair';
+    if (!_editHoverOverlay) _editHoverOverlay = _editCreateOverlay('#10B981');
+    if (!_editSelectedOverlay) _editSelectedOverlay = _editCreateOverlay('#8B5CF6');
+    _editSelected = [];
+    _knobsSaved = [];
+    _editTextChanges = [];
+  };
+
+  window.__exitEditMode = function () {
+    _editActive = false;
+    _editFinishTextEdit();
+    if (_editHoverOverlay) _editHoverOverlay.style.display = 'none';
+    if (_editSelectedOverlay) _editSelectedOverlay.style.display = 'none';
+    // Restore the body's original cursor instead of blank-clearing it,
+    // so a source-set cursor (e.g. inline style="cursor:pointer")
+    // survives an edit session.
+    document.body.style.cursor = _editOriginalBodyCursor || '';
+    _editOriginalBodyCursor = null;
+    _editSelected = [];
+    _knobsSaved = [];
+  };
+
+  window.__textEditFinish = function () { _editFinishTextEdit(); };
+
+  // Returns all text-edit changes made during this edit session as a
+  // JSON array of {selector, originalText, newText}. Commits the
+  // currently-editing element first, so its change is included even
+  // if the user hasn't clicked away. Empty array string ("[]") when
+  // nothing has changed.
+  window.__textEditGetChange = function () {
+    _editFinishTextEdit();
+    return JSON.stringify(_editTextChanges.slice());
+  };
+
+  // ── Source-map text override registry (#28304 Piece 2-B) ─────────────
+  //
+  // The FE dispatcher's `text` patcher (Tiffany `n_()`) needs:
+  //   - `window.__omTextO`  — { omTextId: newText, ... } accumulator
+  //   - `window.__omTextSet({omTextId: newText, ...})` — apply to DOM
+  //
+  // omTextId carries the byte range of an element's single text run
+  // (`txt:<file>:<start>:<end>`), pre-stamped by the BE at serve time
+  // (`stamp_om_ids`). Each call merges into the registry so concurrent
+  // edits accumulate, and the corresponding `[data-om-text-id=...]`
+  // element's textContent is updated in place — no iframe reload, no
+  // postMessage round-trip back to the host.
+  //
+  // Single-text-run leaf elements only (the stamper only stamps those).
+  // Multi-run / mixed-content elements: the FE patcher bails to chat.
+  window.__omTextO = window.__omTextO || {};
+  window.__omTextSet = function (updates) {
+    if (!updates || typeof updates !== 'object') return 0;
+    var applied = 0;
+    // Merge into the registry first so a follow-up __omTextSet (or a
+    // late-mounted DOM node that adopts data-om-text-id from a script)
+    // can read the current authoritative override.
+    for (var k in updates) {
+      if (!Object.prototype.hasOwnProperty.call(updates, k)) continue;
+      var v = updates[k];
+      if (typeof v !== 'string') continue;
+      window.__omTextO[k] = v;
+    }
+    // Single querySelectorAll pass, matching by attribute value in JS —
+    // avoids CSS selector escaping for omTextId values that contain
+    // characters with attribute-selector meaning (`'`, `"`, `\`, etc.
+    // would all need CSS.escape in a `[attr="..."]` selector). Cheap:
+    // typical pages have under a few hundred stamped text leaves.
+    try {
+      var nodes = document.querySelectorAll('[data-om-text-id]');
+      for (var i = 0; i < nodes.length; i++) {
+        var el = nodes[i];
+        var id = el.getAttribute('data-om-text-id');
+        if (id != null && Object.prototype.hasOwnProperty.call(updates, id)) {
+          var nv = updates[id];
+          if (typeof nv === 'string') {
+            el.textContent = nv;
+            applied++;
+          }
+        }
+      }
+    } catch (e) {}
+    // Notify React subscribers so <__OmT> components re-render.
+    try {
+      window.__omTextSubVersion = (window.__omTextSubVersion || 0) + 1;
+      var subs = window.__omTextSubscribers;
+      if (subs) subs.forEach(function (cb) { try { cb(); } catch (e) {} });
+    } catch (e) {}
+    return applied;
+  };
+
+  // Tiffany-parity JSX text overlay: Babel plugin wraps JSX text in
+  // <__OmT i="txt:..."> components; React subscribes via
+  // useSyncExternalStore so __omTextSet triggers a re-render with the
+  // override. Verbatim port — see docs/design-v2-tiffany-analysis-
+  // 2026-04-28/23-stamp-and-serve-architecture.md §5 Section 3.
+  window.__omTextSubscribers = window.__omTextSubscribers || new Set();
+  window.__omTextSubVersion = window.__omTextSubVersion || 0;
+
+  // Register __OmT. React is guaranteed to be loaded when this
+  // component executes (React itself is the only caller, via
+  // Babel-compiled JSX rendering). Hooks must be called in the same
+  // order every render — call useSyncExternalStore unconditionally.
+  // Bugbot #31915 R3.
+  if (!window.__OmT) {
+    var _subscribe = function (cb) {
+      window.__omTextSubscribers.add(cb);
+      return function () { window.__omTextSubscribers.delete(cb); };
+    };
+    var _getSnapshot = function () { return window.__omTextSubVersion; };
+    window.__OmT = function OmT(props) {
+      var R = window.React;
+      R.useSyncExternalStore(_subscribe, _getSnapshot, _getSnapshot);
+      var store = window.__omTextO || {};
+      var i = props && props.i;
+      var content = (i != null && Object.prototype.hasOwnProperty.call(store, i))
+        ? store[i]
+        : (props ? props.children : null);
+      return R.createElement(
+        'span', { 'data-om-text': i, className: '__om-t' }, content
+      );
+    };
+  }
+
+  // ── HTML serialize (used for static-page text writes) ────────────────
+  window.__serializeDocument = function () {
+    // Snapshot then strip edit-mode DOM artifacts. Restore in document
+    // order using pre-captured child indices so adjacent injected siblings
+    // don't reorder. Tweaks panel chrome (`.twk-panel`, `.twk-sugg`) is
+    // also stripped — issue #30147.
+    var strip = Array.from(document.querySelectorAll(
+      'script[data-designer2-injected], [data-designer2-overlay], ' +
+        '.twk-panel, .twk-sugg'
+    ));
+    var positions = strip.map(function (el) {
+      return {
+        node: el,
+        parent: el.parentNode,
+        index: Array.prototype.indexOf.call(el.parentNode.children, el),
+      };
+    });
+    // Temporarily clear edit chrome on the text-editing element so the
+    // saved HTML doesn't include the purple outline / contenteditable.
+    var te = _editTextCurrentEl;
+    var saveOutline = null, saveOffset = null, saveCE = null;
+    if (te) {
+      saveCE = te.hasAttribute('contenteditable')
+        ? te.getAttribute('contenteditable') : null;
+      saveOutline = te.style.outline;
+      saveOffset = te.style.outlineOffset;
+      if (_editTextOriginalCE == null) te.removeAttribute('contenteditable');
+      else te.setAttribute('contenteditable', _editTextOriginalCE);
+      te.style.outline = _editTextOriginalOutline || '';
+      te.style.outlineOffset = _editTextOriginalOutlineOffset || '';
+    }
+    // Strip body cursor (crosshair during edit mode).
+    var saveCursor = document.body.style.cursor;
+    if (_editActive) document.body.style.cursor = '';
+    // Strip data-cc-id stamps (runtime handles, not source markup).
+    var ccEls = document.querySelectorAll('[data-cc-id]');
+    var ccSaved = [];
+    ccEls.forEach(function (el) {
+      ccSaved.push({ el: el, val: el.getAttribute('data-cc-id') });
+      el.removeAttribute('data-cc-id');
+    });
+    // Strip serve-time stamps too. data-om-id / data-om-text-id are
+    // generated by `stamp_om_ids` (#28304 Piece 2-A) on every serve and
+    // MUST NOT leak into the saved HTML: any persisted id becomes a
+    // false-positive for the BE's "skip re-stamp if already present"
+    // guard on subsequent serves, freezing stale ids that no longer
+    // match the regenerated sidecar after edits. Bugbot #28507 R1.
+    var omEls = document.querySelectorAll(
+      '[data-om-id], [data-om-text-id], [data-src-ver], [data-om-text], [data-om-text-attrs]'
+    );
+    var omSaved = [];
+    omEls.forEach(function (el) {
+      omSaved.push({
+        el: el,
+        omId: el.hasAttribute('data-om-id') ? el.getAttribute('data-om-id') : null,
+        omTextId: el.hasAttribute('data-om-text-id') ? el.getAttribute('data-om-text-id') : null,
+        srcVer: el.hasAttribute('data-src-ver') ? el.getAttribute('data-src-ver') : null,
+        omText: el.hasAttribute('data-om-text') ? el.getAttribute('data-om-text') : null,
+        omTextAttrs: el.hasAttribute('data-om-text-attrs') ? el.getAttribute('data-om-text-attrs') : null,
+      });
+      el.removeAttribute('data-om-id');
+      el.removeAttribute('data-om-text-id');
+      el.removeAttribute('data-src-ver');
+      el.removeAttribute('data-om-text');
+      el.removeAttribute('data-om-text-attrs');
+    });
+    // Issue #28304 Piece 3-A2: unwrap editing-time text-run wrapper
+    // spans. The BE stamper injects `<span data-designer2-textrun-
+    // wrapper ...>` around each textRun of mixed-content elements so
+    // a click on a specific text segment can route through the
+    // `srcmap` silent path; the wrapper element itself is NEVER part
+    // of the user's source and MUST NOT leak into the saved HTML.
+    // We unwrap (move children up to parent, remove wrapper) instead
+    // of just stripping the attr because removing the wrapper element
+    // is structurally required — leaving an empty `<span>` shell
+    // would change the rendered DOM.
+    //
+    // We DO restore wrappers post-serialize (see wrapSaved loop
+    // further down) so the in-iframe live editing session keeps its
+    // textRun-level click targets without needing a full reload.
+    var wrapEls = Array.from(
+      document.querySelectorAll('[data-designer2-textrun-wrapper]')
+    );
+    var wrapSaved = [];
+    wrapEls.forEach(function (w) {
+      var parent = w.parentNode;
+      if (!parent) return;
+      // Capture wrapper + its position so we can restore for live
+      // editing after the serialize completes.
+      var siblingsBefore = Array.from(parent.childNodes);
+      var idx = siblingsBefore.indexOf(w);
+      var children = Array.from(w.childNodes);
+      wrapSaved.push({ wrapper: w, parent: parent, index: idx, children: children });
+      // Unwrap: move children up, then remove wrapper.
+      while (w.firstChild) parent.insertBefore(w.firstChild, w);
+      parent.removeChild(w);
+    });
+    strip.forEach(function (el) { el.parentNode.removeChild(el); });
+    var html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    // Restore in forward order using captured indices.
+    for (var i = 0; i < positions.length; i++) {
+      var p = positions[i];
+      var children = p.parent.children;
+      if (p.index >= children.length) p.parent.appendChild(p.node);
+      else p.parent.insertBefore(p.node, children[p.index]);
+    }
+    ccSaved.forEach(function (s) {
+      try { s.el.setAttribute('data-cc-id', s.val); } catch (e) {}
+    });
+    omSaved.forEach(function (s) {
+      try {
+        if (s.omId != null) s.el.setAttribute('data-om-id', s.omId);
+        if (s.omTextId != null) s.el.setAttribute('data-om-text-id', s.omTextId);
+        if (s.srcVer != null) s.el.setAttribute('data-src-ver', s.srcVer);
+        if (s.omText != null) s.el.setAttribute('data-om-text', s.omText);
+        if (s.omTextAttrs != null) s.el.setAttribute('data-om-text-attrs', s.omTextAttrs);
+      } catch (e) {}
+    });
+    // Restore textRun wrappers for the live editing session (#28304
+    // Piece 3-A2). Re-collect each wrapper's original children (which
+    // we just moved into the parent's position) and re-wrap them.
+    wrapSaved.forEach(function (s) {
+      try {
+        var w = s.wrapper;
+        // Re-insert wrapper at its original position; then move children back.
+        var parent = s.parent;
+        var childrenSnap = s.children;
+        // Detach all live nodes we just promoted, in order.
+        childrenSnap.forEach(function (c) {
+          if (c.parentNode) c.parentNode.removeChild(c);
+        });
+        // Re-attach wrapper to the parent at original index.
+        var liveSiblings = parent.childNodes;
+        if (s.index >= liveSiblings.length) parent.appendChild(w);
+        else parent.insertBefore(w, liveSiblings[s.index]);
+        childrenSnap.forEach(function (c) { w.appendChild(c); });
+      } catch (e) {}
+    });
+    if (te) {
+      if (saveCE == null) te.removeAttribute('contenteditable');
+      else te.setAttribute('contenteditable', saveCE);
+      te.style.outline = saveOutline;
+      te.style.outlineOffset = saveOffset;
+    }
+    if (_editActive) document.body.style.cursor = saveCursor;
+    return html;
+  };
+
+  // ── Babel JSX auto-config + per-script source cache (issue #30147) ──
+  // `transform-react-jsx-source` makes Babel emit `_debugSource` on each
+  // JSX element's fiber. `__babelScriptSources` caches the original
+  // source so the host can parse + patch via patchJsxStyleBatch.
+  // Multi-alias keys handle the babel-standalone naming conventions
+  // ("Inline Babel script (N)" for inline, absolute URL for external).
+  //
+  // Tiffany-parity §23 P1: also register `om-src-id` plugin so every
+  // JSXOpeningElement gets `data-om-id="jsx:<file>:<byte>:<line>:<col>"`
+  // baked in at compile time. Lets `getJSXLoc` short-circuit fiber-walk
+  // → direct attribute read for stamped elements. Verbatim port from
+  // Tiffany's inject-script (`<script data-omelette-injected>`).
+  window.__babelScriptSources = window.__babelScriptSources || {};
+  document.addEventListener('DOMContentLoaded', function () {
+    // Register om-src-id once (guarded against double-register; Babel
+    // throws on duplicate plugin name).
+    var Babel = window.Babel;
+    var OM_SRC_ID = 'om-src-id';
+    // §23 P1 — track whether the plugin is actually registered. If
+    // Babel isn't on `window` yet at DOMContentLoaded (loaded async,
+    // bundle-delay, etc.), we must NOT add 'om-src-id' to any
+    // <script type="text/babel">'s data-plugins — Babel would later
+    // try to resolve the unknown plugin name and abort compilation
+    // (Bugbot R2 #31427).
+    var _omSrcIdRegistered = false;
+    if (Babel && Babel.registerPlugin
+        && !(Babel.availablePlugins && Babel.availablePlugins[OM_SRC_ID])) {
+      _omSrcIdRegistered = true;
+      Babel.registerPlugin(OM_SRC_ID, function (api) {
+        var t = api.types;
+        return {
+          visitor: {
+            JSXOpeningElement: function (path, state) {
+              var node = path.node;
+              // <Component.Sub> — JSXMemberExpression has no stable
+              // source filename binding, skip.
+              if (node.name && node.name.type === 'JSXMemberExpression') return;
+              // Idempotent: skip if data-om-id already present (user-authored
+              // or another plugin stamped first).
+              for (var i = 0; i < node.attributes.length; i++) {
+                var a = node.attributes[i];
+                if (a.type === 'JSXAttribute' && a.name
+                    && a.name.name === 'data-om-id') return;
+              }
+              var fileName = (state.file && state.file.opts && state.file.opts.filename) || '?';
+              var loc = node.loc && node.loc.start;
+              // Column is 0-indexed (Babel AST convention, also what
+              // React fiber's `_debugSource.columnNumber` returns).
+              // Tiffany's verbatim plugin emits `column + 1` because
+              // their `findJSXElementAtLoc` consumer is 1-indexed;
+              // ours (`frontend-nuxt/composables/designer2/srcmap/
+              // patchJsxStyle.ts:155`) compares against 0-indexed
+              // `start.column` — so we emit 0-indexed here. Bugbot
+              // R3 #31427 caught the mismatch.
+              var id = 'jsx:' + fileName + ':'
+                + (node.start == null ? 0 : node.start) + ':'
+                + (loc ? loc.line : 0) + ':'
+                + (loc ? loc.column : 0);
+              node.attributes.push(
+                t.jsxAttribute(t.jsxIdentifier('data-om-id'), t.stringLiteral(id))
+              );
+            }
+          }
+        };
+      });
+    }
+
+    // om-text-extract Babel plugin: wraps JSX text in <__OmT> and
+    // interpolates EDITABLE_ATTRS string literals through window.__omTextO.
+    var OM_TEXT_EXTRACT = 'om-text-extract';
+    var _omTextExtractRegistered = false;
+    if (Babel && Babel.registerPlugin
+        && !(Babel.availablePlugins && Babel.availablePlugins[OM_TEXT_EXTRACT])) {
+      _omTextExtractRegistered = true;
+      Babel.registerPlugin(OM_TEXT_EXTRACT, function (api) {
+        var t = api.types;
+        var SKIP_ELEMENTS = {
+          style: 1, script: 1, noscript: 1, textarea: 1,
+          title: 1, option: 1, text: 1, tspan: 1, textPath: 1,
+          __OmT: 1
+        };
+        var EDITABLE_ATTRS = {
+          placeholder: 1, alt: 1, title: 1, label: 1,
+          'aria-label': 1, 'aria-description': 1, 'aria-placeholder': 1
+        };
+
+        var getFile = function (s) {
+          return (s.file && s.file.opts && s.file.opts.filename) || '?';
+        };
+        var getCode = function (s) {
+          return (s.file && s.file.code) || '';
+        };
+
+        // (window.__omTextO || {})[id] ?? originalLiteral
+        var wrapWithStore = function (textId, originalLit) {
+          return t.logicalExpression('??',
+            t.memberExpression(
+              t.logicalExpression('||',
+                t.memberExpression(t.identifier('window'), t.identifier('__omTextO')),
+                t.objectExpression([])
+              ),
+              t.stringLiteral(textId), true
+            ),
+            originalLit
+          );
+        };
+
+        // Resolve byte range of a string literal (or const-bound id pointing at one).
+        var resolveStringRange = function (path, node) {
+          var isLit = function (n) {
+            if (!n || n.start == null || n.end == null) return null;
+            if (n.type === 'StringLiteral') return [n.start, n.end];
+            if (n.type === 'TemplateLiteral' && n.expressions.length === 0) {
+              return [n.start, n.end];
+            }
+            return null;
+          };
+          var r = isLit(node);
+          if (r) return r;
+          if (node && node.type === 'Identifier' && path.scope) {
+            var binding = path.scope.getBinding(node.name);
+            if (binding && binding.constant
+                && binding.path && binding.path.node
+                && binding.path.node.type === 'VariableDeclarator') {
+              return isLit(binding.path.node.init);
+            }
+          }
+          return null;
+        };
+
+        var wrapChildren = function (path, fileName, code) {
+          var node = path.node;
+          if (!node.children || !node.children.length) return;
+          // Babel AST .start/.end are JS-string (UTF-16 code unit) offsets.
+          // Downstream dispatcher works in UTF-8 byte offsets to match BE
+          // stamper convention. Convert via TextEncoder once per emit.
+          var enc = new TextEncoder();
+          var charToByte = function (charPos) {
+            if (charPos <= 0) return 0;
+            return enc.encode(code.slice(0, charPos)).length;
+          };
+          var didWrap = false;
+          var wrap = function (textId, child) {
+            didWrap = true;
+            return t.jsxElement(
+              t.jsxOpeningElement(
+                t.jsxIdentifier('__OmT'),
+                [t.jsxAttribute(t.jsxIdentifier('i'), t.stringLiteral(textId))],
+                false
+              ),
+              t.jsxClosingElement(t.jsxIdentifier('__OmT')),
+              [child],
+              false
+            );
+          };
+
+          var newChildren = node.children.map(function (child) {
+            if (child.type === 'JSXText') {
+              if (child.start == null || child.end == null) return child;
+              var raw = code.slice(child.start, child.end);
+              // Skip pure-whitespace; tighten range excluding leading/trailing ws.
+              var lead = raw.length - raw.replace(/^\s+/, '').length;
+              var trail = raw.length - raw.replace(/\s+$/, '').length;
+              if (lead + trail >= raw.length) return child;
+              return wrap(
+                'txt:' + fileName + ':' +
+                  charToByte(child.start + lead) + ':' + charToByte(child.end - trail),
+                child
+              );
+            }
+            if (child.type === 'JSXExpressionContainer') {
+              var range = resolveStringRange(path, child.expression);
+              if (range) {
+                // StringLiteral / no-interp TemplateLiteral .start/.end span
+                // the quote/backtick chars; skip them so byte range matches
+                // the literal's runtime value. Bugbot #31915 R4.
+                return wrap(
+                  'str:' + fileName + ':' + charToByte(range[0] + 1) + ':' + charToByte(range[1] - 1),
+                  child
+                );
+              }
+            }
+            return child;
+          });
+
+          if (didWrap) node.children = newChildren;
+        };
+
+        return {
+          visitor: {
+            JSXOpeningElement: function (path, state) {
+              var node = path.node;
+              if (!node.attributes || !node.attributes.length) return;
+              var fileName = getFile(state);
+              var code = getCode(state);
+              var encA = new TextEncoder();
+              var charToByteA = function (charPos) {
+                if (charPos <= 0) return 0;
+                return encA.encode(code.slice(0, charPos)).length;
+              };
+              var attrIds = {};
+              for (var i = 0; i < node.attributes.length; i++) {
+                var attr = node.attributes[i];
+                if (attr.type !== 'JSXAttribute' || !attr.name) continue;
+                var aname = attr.name.name;
+                if (!EDITABLE_ATTRS[aname]) continue;
+                if (!attr.value || attr.value.type !== 'StringLiteral') continue;
+                if (attr.value.start == null || attr.value.end == null) continue;
+                // `str:` (not `txt:`) — attribute values sit inside a JS
+                // string literal, so dispatcher must bail on `"`/`'`/`\`.
+                var textId = 'str:' + fileName + ':'
+                  + charToByteA(attr.value.start + 1) + ':' + charToByteA(attr.value.end - 1);
+                attrIds[aname] = textId;
+                attr.value = t.jsxExpressionContainer(
+                  wrapWithStore(textId, t.stringLiteral(attr.value.value))
+                );
+              }
+              if (Object.keys(attrIds).length) {
+                node.attributes.push(
+                  t.jsxAttribute(
+                    t.jsxIdentifier('data-om-text-attrs'),
+                    t.stringLiteral(JSON.stringify(attrIds))
+                  )
+                );
+              }
+            },
+            JSXElement: function (path, state) {
+              var opening = path.node.openingElement;
+              var nameNode = opening && opening.name;
+              if (!nameNode) return;
+              var name = nameNode.name;
+              // Skip JSXMemberExpression (<Foo.Bar>); skip non-editable tags.
+              if (typeof name !== 'string') return;
+              if (SKIP_ELEMENTS[name]) return;
+              wrapChildren(path, getFile(state), getCode(state));
+            },
+            JSXFragment: function (path, state) {
+              wrapChildren(path, getFile(state), getCode(state));
+            }
+          }
+        };
+      });
+    }
+
+    document
+      .querySelectorAll('script[type="text/babel"],script[type="text/jsx"]')
+      .forEach(function (s, i) {
+        var plugins = s.getAttribute('data-plugins') || '';
+        var srcPlugin = 'transform-react-jsx-source';
+        // Babel 8 removed this built-in; injecting the name aborts ALL
+        // text/babel compilation ("Invalid plugin specified in Babel
+        // options") — whole-page white screen on unpinned-Babel pages.
+        // Guarded like om-src-id below (Bugbot R2 #31427): only the
+        // fiber-walk srcmap fallback is lost; data-om-id stamps still
+        // work (registerPlugin exists on 8.x).
+        var srcPluginAvailable = !!(window.Babel
+            && window.Babel.availablePlugins
+            && window.Babel.availablePlugins[srcPlugin]);
+        if (srcPluginAvailable && plugins.indexOf(srcPlugin) < 0) {
+          s.setAttribute('data-plugins', plugins ? plugins + ',' + srcPlugin : srcPlugin);
+        } else if (!srcPluginAvailable && window.Babel && i === 0) {
+          console.warn(
+            '[designer2] Babel ' + (window.Babel.version || '?') + ' lacks '
+            + srcPlugin + ' (removed in Babel 8) — source-map fallback for '
+            + 'click-to-edit is disabled on this page. Use the pinned stack '
+            + 'from the starter header: @babel/standalone@7.29.0 + '
+            + 'react@18.3.1 development UMD, with integrity attributes.');
+        }
+        // §23 P1: enable om-src-id on every babel script — but
+        // ONLY when the plugin actually got registered above. If
+        // Babel wasn't on `window` yet (loaded async), adding the
+        // plugin name here would later abort Babel compilation
+        // when it tries to resolve the unknown name. Re-check
+        // `availablePlugins` at use site to also catch the case
+        // where another script registered the plugin between our
+        // check and now.
+        if (_omSrcIdRegistered
+            || (window.Babel
+                && window.Babel.availablePlugins
+                && window.Babel.availablePlugins[OM_SRC_ID])) {
+          var current = s.getAttribute('data-plugins') || '';
+          if (current.indexOf(OM_SRC_ID) < 0) {
+            s.setAttribute('data-plugins', current ? current + ',' + OM_SRC_ID : OM_SRC_ID);
+          }
+        }
+        if (_omTextExtractRegistered
+            || (window.Babel
+                && window.Babel.availablePlugins
+                && window.Babel.availablePlugins[OM_TEXT_EXTRACT])) {
+          var currentExt = s.getAttribute('data-plugins') || '';
+          if (currentExt.indexOf(OM_TEXT_EXTRACT) < 0) {
+            s.setAttribute(
+              'data-plugins',
+              currentExt ? currentExt + ',' + OM_TEXT_EXTRACT : OM_TEXT_EXTRACT
+            );
+          }
+        }
+        var srcAttr = s.getAttribute('src');
+        var fileName = s.getAttribute('data-filename') || srcAttr || 'inline-' + i;
+        if (!s.hasAttribute('data-filename')) {
+          s.setAttribute('data-filename', fileName);
+        }
+        var entry = {
+          src: srcAttr || null,
+          idx: i,
+          codeOrig: null,
+          jsxMutated: false,
+          fileName: fileName,
+        };
+        if (!srcAttr) {
+          entry.codeOrig = s.textContent || '';
+        } else {
+          fetch(srcAttr, { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.text() : null; })
+            .then(function (text) { if (text != null) entry.codeOrig = text; })
+            .catch(function () { /* ignore */ });
+        }
+        var aliases = [fileName];
+        if (!srcAttr) {
+          aliases.push('Inline Babel script (' + (i + 1) + ')');
+          if (i === 0) aliases.push('Inline Babel script');
+        } else {
+          try {
+            var abs = new URL(srcAttr, document.baseURI).href;
+            if (abs !== srcAttr) aliases.push(abs);
+          } catch (e) {}
+        }
+        for (var ai = 0; ai < aliases.length; ai++) {
+          window.__babelScriptSources[aliases[ai]] = entry;
+        }
+      });
+  });
+
+  // Look up a __babelScriptSources entry tolerant of two fileName forms
+  // that both surface in the JSX-stamping pipeline:
+  //   - the raw HTML attribute / data-filename (e.g. `app.jsx`)
+  //   - the resolved absolute URL (e.g. `http://host/.../app.jsx`)
+  //   - babel-standalone's "URL flattened to path" form
+  //     (`/http:/host/.../app.jsx`) — produced when the bundler runs
+  //     `path.resolve()` on a URL, collapsing `://` → `:/`. The Babel
+  //     plugin's `state.file.opts.filename` lands in this form for
+  //     external scripts, so JSX om-ids stamped at compile time embed
+  //     this third variant. We unflatten back to `http://` before the
+  //     lookup so the absolute-URL alias hits. Without this fallback
+  //     `getJSXLoc` returns `isInline:null, writePath:null` for every
+  //     JSX-rendered element and the dispatcher's jsx case can't
+  //     write — 98% of designer2-project elements bail to chat.
+  function _lookupBabelEntry(fileName) {
+    if (!fileName) return null;
+    var bss = window.__babelScriptSources;
+    if (!bss) return null;
+    var direct = bss[fileName];
+    if (direct) return direct;
+    var unflattened = fileName.replace(/^\/(https?:)\/(.*)$/, '$1//$2');
+    if (unflattened !== fileName) {
+      var hit = bss[unflattened];
+      if (hit) return hit;
+    }
+    return null;
+  }
+
+  // ── getJSXLoc(selector): React fiber walk → JSX source location ────
+  // Returns {fileName, line, column, scriptIdx, isInline, writePath} or
+  // null. isInline / writePath come from the cache entry — fileName
+  // alone is not a reliable inline-vs-external signal, and may be a
+  // resolved absolute URL when ledger.writeRaw needs a repo-relative path.
+  window.getJSXLoc = function (selector) {
+    try {
+      var el = typeof selector === 'string'
+        ? document.querySelector(selector)
+        : selector;
+      if (!el) return null;
+
+      // §23 P1 fast path: if the om-src-id Babel plugin stamped this
+      // element at compile time with `data-om-id="jsx:<file>:<byte>:
+      // <line>:<col>"`, parse the value directly and skip the fiber
+      // walk. Falls through to the legacy fiber walk when stamp absent
+      // (non-JSX elements, or pages that haven't loaded with the
+      // current inject script's plugin).
+      // Lowercased DOM tag — passed to the FE patcher as a disambiguator
+      // when multiple JSXOpeningElements share the line (Tiffany's `dZ`
+      // finder pattern; see docs/design-v2-tiffany-analysis-2026-04-28/
+      // _data/tiffany-ProjectPage-DmrLASxr.js).
+      var domTag = (el.tagName ? String(el.tagName).toLowerCase() : null);
+
+      var rawOmId = el.getAttribute && el.getAttribute('data-om-id');
+      if (rawOmId) {
+        // Strip the version prefix that BE-side stamper adds for
+        // HTML-shell elements (`<8hex>:`). JSX stamps from om-src-id
+        // start with `jsx:` and have no version prefix, but for
+        // future-proofing we strip either way.
+        var stripped = rawOmId;
+        var verMatch = /^[0-9a-f]{8}:(.+)$/.exec(stripped);
+        if (verMatch) stripped = verMatch[1];
+        // jsx:<file>:<byte>:<line>:<col>
+        if (stripped.indexOf('jsx:') === 0) {
+          // Walk from the back: column, line, byte, then everything
+          // remaining (after `jsx:`) is the fileName — which may
+          // itself contain `:` (Windows paths, query strings).
+          var rest = stripped.slice(4);
+          var lastColon = rest.lastIndexOf(':');
+          if (lastColon > 0) {
+            var col = parseInt(rest.slice(lastColon + 1), 10);
+            var beforeCol = rest.slice(0, lastColon);
+            var c2 = beforeCol.lastIndexOf(':');
+            if (c2 > 0) {
+              var line = parseInt(beforeCol.slice(c2 + 1), 10);
+              var beforeLine = beforeCol.slice(0, c2);
+              var c3 = beforeLine.lastIndexOf(':');
+              if (c3 > 0) {
+                var fileNameJsx = beforeLine.slice(0, c3);
+                var entry2 = _lookupBabelEntry(fileNameJsx);
+                if (!isNaN(line) && !isNaN(col)) {
+                  return {
+                    fileName: fileNameJsx,
+                    line: line,
+                    column: col,
+                    tagName: domTag,
+                    scriptIdx: entry2 ? entry2.idx : -1,
+                    isInline: entry2 ? !entry2.src : null,
+                    writePath: entry2 && entry2.src ? entry2.src : null,
+                  };
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // Legacy fiber-walk path — keeps working for elements that
+      // weren't stamped at compile time (e.g. plain HTML loaded
+      // without the Babel pipeline).
+      var fiberKey = null;
+      for (var k in el) {
+        if (k.indexOf('__reactFiber$') === 0) { fiberKey = k; break; }
+      }
+      if (!fiberKey) return null;
+      var fiber = el[fiberKey];
+      while (fiber && !fiber._debugSource) fiber = fiber.return;
+      if (!fiber || !fiber._debugSource) return null;
+      var ds = fiber._debugSource;
+      var fileName = ds.fileName || '';
+      var entry = _lookupBabelEntry(fileName);
+      return {
+        fileName: fileName,
+        line: ds.lineNumber,
+        column: (ds.columnNumber != null ? ds.columnNumber : 0),
+        tagName: domTag,
+        scriptIdx: entry ? entry.idx : -1,
+        isInline: entry ? !entry.src : null,
+        writePath: entry && entry.src ? entry.src : null,
+      };
+    } catch (e) {
+      return null;
+    }
+  };
+
+  // ── Poster mode (genspark-artifact-type=poster) ─────────────────────
+  // The poster_design skill emits a fixed HTML structure: a marker meta
+  // tag + .poster-canvas wrapper + N children carrying [data-layer-id]
+  // [data-layer-type="image"|"html"] [data-layer-name]. When detected,
+  // we (a) report the layer list to the host so it can render a
+  // PosterToolbar, (b) re-scrape on DOM mutation so streaming HTML is
+  // tracked, (c) intercept clicks on image layers so the host can open
+  // a regenerate prompt panel, (d) accept layer-visibility toggles from
+  // the host. Click handler is gated on existing mode flags so we never
+  // steal events from tweaks/edit/designer modes — those win, and the
+  // PosterToolbar's per-layer "Edit image" button is the escape hatch
+  // when other modes are active.
+  var _posterDetected = false;
+  var _posterScrapeQueued = false;
+  var _posterHiddenLayers = Object.create(null);
+  var _posterObserver = null;
+
+  function _posterMarker() {
+    return document.querySelector(
+      'meta[name="genspark-artifact-type"][content="poster"]'
+    );
+  }
+
+  function _posterCanvas() {
+    return document.querySelector('.poster-canvas');
+  }
+
+  function _posterEscapeAttr(s) {
+    if (window.CSS && typeof window.CSS.escape === 'function') {
+      return window.CSS.escape(s);
+    }
+    return String(s).replace(/[^a-zA-Z0-9_\-]/g, '\\$&');
+  }
+
+  // Read an element's ``src`` attribute as a fully-resolved absolute
+  // URL. The LLM authors poster HTML with relative paths
+  // (``src="assets/bg.png"``) that the iframe resolves against its own
+  // document URL (``/api/designer2/serve/<projectId>/<file>``). The
+  // host page lives at a different base, so the raw attribute would
+  // resolve wrong when re-rendered in the PosterToolbar thumbnail.
+  // Prefer the IDL ``.src`` (returns absolute for <img>/<source>),
+  // fall back to URL resolution against ``document.baseURI`` for other
+  // element types.
+  function _posterAttrSrc(el) {
+    var raw = el.getAttribute('src');
+    if (raw == null || raw === '') return '';
+    if (typeof el.src === 'string' && el.src) return el.src;
+    try {
+      return new URL(raw, document.baseURI).href;
+    } catch (e) {
+      return raw;
+    }
+  }
+
+  // First ``url(...)`` from a computed ``background-image`` value.
+  // Quoted forms first (computed style serializes as ``url("...")``);
+  // the bare form covers older serializers. Gradient-only / ``none``
+  // values yield ''.
+  function _posterCssUrl(value) {
+    if (!value || value === 'none') return '';
+    var m =
+      /url\(\s*"((?:[^"\\]|\\.)*)"\s*\)/.exec(value) ||
+      /url\(\s*'((?:[^'\\]|\\.)*)'\s*\)/.exec(value) ||
+      /url\(\s*([^)'"\s]+)\s*\)/.exec(value);
+    if (!m || !m[1]) return '';
+    return m[1].replace(/\\(.)/g, '$1');
+  }
+
+  // Resolve an image layer's current image URL. The ``src`` attribute
+  // alone misses two very common LLM poster-authoring shapes — a
+  // wrapper div around a nested ``<img>``, and a div painted with CSS
+  // ``background-image`` — which made the host's edit takeover open
+  // the panel with an empty URL (demo/upload state) over the user's
+  // own poster (issue #55499). Resolution order: own ``src``
+  // attribute → first nested ``<img>`` with a resolvable src → first
+  // ``url(...)`` of the computed ``background-image``.
+  function _posterResolveSrc(el) {
+    var own = _posterAttrSrc(el);
+    if (own) return own;
+    if (el.querySelectorAll) {
+      var imgs = el.querySelectorAll('img');
+      for (var i = 0; i < imgs.length; i++) {
+        // Only imgs this layer owns: an img whose nearest
+        // [data-layer-id] ancestor is a NESTED layer belongs to that
+        // layer — picking it up would show the child's asset in the
+        // parent's thumbnail/edit takeover.
+        var owner = imgs[i].closest
+          ? imgs[i].closest('[data-layer-id]')
+          : null;
+        if (owner && owner !== el) continue;
+        var nested = _posterAttrSrc(imgs[i]);
+        if (nested) return nested;
+      }
+    }
+    var bg = '';
+    try {
+      bg = _posterCssUrl(window.getComputedStyle(el).backgroundImage);
+    } catch (e) {}
+    if (bg) {
+      try {
+        return new URL(bg, document.baseURI).href;
+      } catch (e2) {
+        return bg;
+      }
+    }
+    return '';
+  }
+
+  function _posterScrapeLayers() {
+    var canvas = _posterCanvas();
+    if (!canvas) return [];
+    var nodes = canvas.querySelectorAll('[data-layer-id]');
+    var layers = [];
+    var seen = Object.create(null);
+    var dups = [];
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      var id = el.getAttribute('data-layer-id');
+      if (!id) continue;
+      if (seen[id]) { dups.push(id); continue; }
+      seen[id] = 1;
+      var type = el.getAttribute('data-layer-type');
+      if (!type) {
+        type = el.tagName.toLowerCase() === 'img' ? 'image' : 'html';
+      }
+      var name = el.getAttribute('data-layer-name') || id;
+      var src = type === 'image' ? _posterResolveSrc(el) : '';
+      layers.push({ id: id, type: type, name: name, src: src });
+    }
+    if (dups.length) {
+      try {
+        P.postMessage(
+          { type: 'poster:warning', kind: 'duplicate-layer-id', ids: dups },
+          '*'
+        );
+      } catch (e) {}
+    }
+    return layers;
+  }
+
+  function _posterCanvasDims() {
+    // Read the .poster-canvas element's *logical* size — i.e. the
+    // pre-transform layout dimensions the LLM authored against (e.g.
+    // ``width:1080px; height:1620px`` in the stylesheet). Used both
+    // for the host's aspect-ratio letterbox AND for native-resolution
+    // export. Lookup order:
+    //   1. Inline style (``canvas.style.width``) — still the canonical
+    //      hint when the LLM applies dims inline.
+    //   2. ``getComputedStyle(canvas).width`` — returns the CSS-
+    //      resolved width *before* any ``transform: scale()``,
+    //      whereas ``getBoundingClientRect`` would return the
+    //      post-transform (visual) width and shrink as the iframe
+    //      shrinks. The v5 skill's viewport-fit pattern lives in a
+    //      stylesheet rule, so this branch is the common path.
+    //   3. ``getBoundingClientRect`` — last-resort fallback for
+    //      flex/vw-driven layouts where neither inline nor computed
+    //      width is a fixed pixel value.
+    var canvas = _posterCanvas();
+    if (!canvas) return null;
+    var w = parseInt(canvas.style.width, 10);
+    var h = parseInt(canvas.style.height, 10);
+    if (!w || !h) {
+      var cs;
+      try {
+        cs = window.getComputedStyle(canvas);
+      } catch (e) {
+        cs = null;
+      }
+      if (cs) {
+        w = parseInt(cs.width, 10);
+        h = parseInt(cs.height, 10);
+      }
+    }
+    if (!w || !h) {
+      var rect = canvas.getBoundingClientRect();
+      w = Math.round(rect.width);
+      h = Math.round(rect.height);
+    }
+    if (!w || !h) return null;
+    return { width: w, height: h };
+  }
+
+  function _posterEmitDetected() {
+    _posterDetected = true;
+    var layers = _posterScrapeLayers();
+    var canvas = _posterCanvasDims();
+    try {
+      P.postMessage(
+        { type: 'poster:detected', layers: layers, canvas: canvas },
+        '*'
+      );
+    } catch (e) {}
+  }
+
+  function _posterScheduleScrape() {
+    if (_posterScrapeQueued) return;
+    _posterScrapeQueued = true;
+    setTimeout(function () {
+      _posterScrapeQueued = false;
+      if (!_posterMarker()) return;
+      _posterEmitDetected();
+    }, 200);
+  }
+
+  function _posterAttachObserver() {
+    if (_posterObserver || !document.body) return;
+    _posterObserver = new MutationObserver(function () {
+      if (!_posterMarker()) return;
+      _posterScheduleScrape();
+    });
+    _posterObserver.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: [
+        'data-layer-id',
+        'data-layer-type',
+        'data-layer-name',
+        'src',
+      ],
+    });
+    // Initial scrape if the marker is already present at attach time
+    // (the page may have finished loading before this script ran).
+    if (_posterMarker()) _posterScheduleScrape();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', _posterAttachObserver);
+  } else {
+    _posterAttachObserver();
+  }
+
+  // Capture-phase click → emit poster:layer-clicked.
+  // Gated on _posterDetected (no-op for non-poster pages) AND on existing
+  // mode flags so tweaks / edit / designer modes keep their click priority.
+  document.addEventListener(
+    'click',
+    function (ev) {
+      if (!_posterDetected) return;
+      if (_tweaksActive || _dmActive || _editActive) return;
+      var el = ev.target;
+      var layer =
+        el && el.closest
+          ? el.closest('[data-layer-type="image"][data-layer-id]')
+          : null;
+      if (!layer) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      var rect = layer.getBoundingClientRect();
+      try {
+        P.postMessage(
+          {
+            type: 'poster:layer-clicked',
+            layerId: layer.getAttribute('data-layer-id'),
+            layerName:
+              layer.getAttribute('data-layer-name') ||
+              layer.getAttribute('data-layer-id'),
+            src: _posterResolveSrc(layer),
+            rect: {
+              x: rect.x,
+              y: rect.y,
+              width: rect.width,
+              height: rect.height,
+            },
+          },
+          '*'
+        );
+      } catch (e) {}
+    },
+    true
+  );
+
+  // Layer visibility toggle from host.
+  // Toggle via inline ``style.visibility`` (NOT ``display``) so the
+  // element keeps its space in the document flow when hidden — the
+  // surrounding layout doesn't reflow, which matters because v5 lets
+  // the LLM compose posters with flex/flow layouts where layers may
+  // share a parent's flow context. Hiding a layer should just hide
+  // its pixels, not collapse its slot. Observer's attributeFilter
+  // does NOT include ``style``, so this won't retrigger a scrape.
+  window.addEventListener('message', function (ev) {
+    if (!isAllowedOrigin(ev.origin)) return;
+    if (!ev.data || typeof ev.data !== 'object') return;
+    if (ev.data.type !== 'poster:set-layer-visibility') return;
+    var id = ev.data.layerId;
+    if (!id) return;
+    var el;
+    try {
+      el = document.querySelector(
+        '[data-layer-id="' + _posterEscapeAttr(id) + '"]'
+      );
+    } catch (e) {
+      return;
+    }
+    if (!el) return;
+    if (ev.data.visible === false) {
+      if (!(id in _posterHiddenLayers)) {
+        _posterHiddenLayers[id] = el.style.visibility || '';
+      }
+      el.style.visibility = 'hidden';
+    } else {
+      var saved = id in _posterHiddenLayers ? _posterHiddenLayers[id] : '';
+      delete _posterHiddenLayers[id];
+      if (saved) {
+        el.style.visibility = saved;
+      } else {
+        // No inline visibility before — use removeProperty so the
+        // layer falls back to whatever the stylesheet set (and
+        // happy-dom in tests reliably clears it; setting
+        // style.visibility='' is flaky there).
+        el.style.removeProperty('visibility');
+      }
+    }
+  });
+
+  // ── Frame Movie variable handoff across reload ──────────────────────
+  // The parent's `apply_variables` sub-action stores the new variable
+  // map in sessionStorage (same-origin, persists across `location.reload`)
+  // and triggers a reload of one OR more iframes. We read it here at
+  // script-evaluation time — before any composition `<script>` tag
+  // executes — so when the user's inline script calls
+  // `window.__hyperframes.getVariables()` it sees the override.
+  //
+  // Stored value shape: `{vars: {...}, ttl: <epoch_ms>}`. We do NOT
+  // remove the key here because same-origin iframes (preview, user HF,
+  // agent HF) SHARE this sessionStorage, and they reload simultaneously
+  // — if the first iframe's inject removes the key, the other two read
+  // null and miss the override. The parent (`apply_variables`) clears
+  // the key once all iframes have reported ready. The `ttl` guards
+  // against "user manually reloads an iframe minutes later" picking up
+  // stale values: we only apply when the entry is fresh (~10s window).
+  // Legacy bare-string format (pre-2026-05-12) is still tolerated for
+  // upgrade safety.
+  try {
+    var __fmPending = window.sessionStorage &&
+      window.sessionStorage.getItem('__frame_movie_pending_variables');
+    if (__fmPending) {
+      try {
+        var __fmParsed = JSON.parse(__fmPending);
+        var __fmVars = null;
+        var __fmFresh = true;
+        if (__fmParsed && typeof __fmParsed === 'object' &&
+            __fmParsed.vars && typeof __fmParsed.ttl === 'number') {
+          __fmVars = __fmParsed.vars;
+          __fmFresh = Date.now() < __fmParsed.ttl;
+        } else if (__fmParsed && typeof __fmParsed === 'object') {
+          // Legacy: parent wrote the vars map directly. No ttl → apply.
+          __fmVars = __fmParsed;
+        }
+        if (__fmVars && __fmFresh) {
+          window.__hfVariables = __fmVars;
+        }
+      } catch (e) {
+        // Stored value wasn't valid JSON — drop silently. The parent
+        // serializes via JSON.stringify, so this only fires on
+        // user-attempted manipulation of sessionStorage.
+      }
+    }
+  } catch (e) {
+    // sessionStorage access can throw in Safari private mode etc.
+    // Variables not persisting across reload is a graceful degrade —
+    // the user just sees default values until the parent's next
+    // apply_variables succeeds (e.g. after browser settings change).
+  }
+
+  // ── Frame Movie mode (genspark-artifact-type=frame_movie) ───────────
+  // The frame_movie skill emits HTML-as-video compositions with a marker
+  // meta tag + a [data-composition-id] root. When detected, we:
+  //   (a) auto-inject <script src="/hyperframes/runtime.iife.js"> if
+  //       it isn't already in the document — see _fmEnsureRuntimeScript.
+  //       Real-LLM E2E showed the LLM frequently writes a valid
+  //       composition (marker + data-composition-id + GSAP timeline)
+  //       but forgets the runtime <script>, leaving window.__hf /
+  //       __player undefined and the FrameMoviePanel stuck on
+  //       "LOADING RUNTIME…" indefinitely. Auto-injection is safe
+  //       because the guard requires the marker meta tag, so we only
+  //       fire on pages that explicitly opted in to frame_movie.
+  //   (b) report the composition metadata + initial layer set so the host
+  //       mounts the FrameMoviePanel.vue
+  //   (c) re-scrape on DOM mutation while the LLM is still writing
+  //   (d) emit periodic playback state ticks once the runtime exposes
+  //       window.__hf / window.__player so the FE timeline scrubber
+  //       stays in sync without polling from the parent frame
+  var _fmDetected = false;
+  var _fmRuntimeScriptInjected = false;
+  var _fmScrapeQueued = false;
+  var _fmObserver = null;
+  var _fmStateInterval = null;
+
+  function _fmMarker() {
+    return document.querySelector(
+      'meta[name="genspark-artifact-type"][content="frame_movie"]'
+    );
+  }
+
+  function _fmRoot() {
+    return document.querySelector('[data-composition-id]');
+  }
+
+  // ── animations.jsx fallback detection ────────────────────────────
+  // The Designer V2 ``animations.jsx`` starter (React + ``<Stage>`` /
+  // ``<Sprite>``) is HF-exportable via the materialize-time HTML
+  // rewrite (see _rewrite_animations_jsx_html in frame_movie_render.py).
+  // But the preview HTML carries NO meta marker and NO
+  // [data-composition-id] — Stage renders those via JSX, invisible to
+  // the static probes above. Without an explicit fallback, the inject
+  // script never emits ``frame_movie:detected`` for animations.jsx
+  // projects and the Designer V2 Export button stays hidden, leaving
+  // the export pipeline unreachable from the UI.
+  //
+  // Detection: a ``<script>`` whose ``src`` ends in ``animations.jsx``.
+  // Robust enough — user-authored HTML wouldn't reference this filename
+  // unless they're using the starter, and the same heuristic
+  // ``_is_animations_jsx_project`` uses on the backend side.
+  function _fmIsAnimationsJsxProject() {
+    var scripts = document.querySelectorAll('script[src]');
+    for (var i = 0; i < scripts.length; i++) {
+      var src = scripts[i].getAttribute('src') || '';
+      // Strip query strings / hashes before the suffix check so
+      // ``animations.jsx?v=1`` still matches.
+      var path = src.split('?')[0].split('#')[0];
+      if (path === 'animations.jsx' || /\/animations\.jsx$/.test(path)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // animations.jsx Stage defaults — must mirror the component's
+  // signature in starters/animations.jsx so a parse miss falls back
+  // to the same dims the runtime would render at.
+  var _FM_ANIMJSX_STAGE_DEFAULTS = {
+    width: 1280,
+    height: 720,
+    duration: 10,
+  };
+
+  // Escape regex metacharacters so an arbitrary identifier can be
+  // safely interpolated into a ``new RegExp(...)`` source. Mirrors
+  // Python's ``re.escape``. Critical for ``$`` (valid JS identifier
+  // char, also a regex anchor): without this, ``STAGE_W$`` produces
+  // a broken regex that never matches and silently falls the
+  // affected prop back to its Stage default.
+  function _fmReEscape(s) {
+    return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  // Port of the Python ``_parse_stage_props`` regex chain. Scrapes
+  // every inline ``<script>`` in the document for the first
+  // ``<Stage width={...} height={...} duration={...}>`` JSX tag and
+  // extracts the dims. Handles:
+  //   * literal numeric props:   <Stage width={1920} ...>
+  //   * const-backed props:      const STAGE_W = 1920; <Stage width={STAGE_W} ...>
+  //   * partial misses:          any missing prop falls back to default
+  // Returns ``{width, height, duration}`` always (no nulls) so the
+  // emitter never has to special-case a partial dims object.
+  function _fmParseAnimationsJsxDims() {
+    var dims = {
+      width: _FM_ANIMJSX_STAGE_DEFAULTS.width,
+      height: _FM_ANIMJSX_STAGE_DEFAULTS.height,
+      duration: _FM_ANIMJSX_STAGE_DEFAULTS.duration,
+    };
+    // Exclude THIS inject script itself (marker attribute set by the
+    // backend wrapper). Its own comments mention the literal token
+    // ``<Stage width={...} height={...} duration={...}>`` as
+    // documentation; without the exclusion the first .match() below
+    // could hit the comment before the user's real JSX (depending on
+    // DOM ordering), making all three props fail both the numeric and
+    // identifier checks and silently fall back to Stage defaults.
+    var scripts = document.querySelectorAll(
+      'script:not([data-designer2-injected])'
+    );
+    var combined = '';
+    for (var i = 0; i < scripts.length; i++) {
+      // Skip external scripts — only inline text can reasonably
+      // contain the user's Stage call site. textContent is empty for
+      // src= scripts, so a defensive ``if`` is unnecessary.
+      combined += '\n' + (scripts[i].textContent || '');
+    }
+    if (!combined) return dims;
+
+    // Strip JS comments before scanning. animations.jsx's own
+    // top-of-file docstring contains ``// <Stage width={1280}
+    // height={720} duration={10}>`` as a usage example; with the
+    // raw text included, the first /<Stage\b([^>]*)/ hit is the
+    // commented example — which silently overrides the user's
+    // actual <Stage duration={DURATION}> further down the script
+    // chain. Block-then-line order: block-comment regex is the
+    // simpler one; the line-comment guard requires whitespace or a
+    // statement-terminator before // so that URL literals
+    // ('https://...') and protocol-prefixed strings keep their
+    // content intact.
+    combined = combined
+      .replace(/\/\*[\s\S]*?\*\//g, ' ')
+      .replace(/(^|[\s;{}(),])\/\/[^\n]*/g, '$1');
+
+    // Match opening tag's attribute blob up to closing ``>``. The
+    // character class is ``[^>]`` (not ``[^/>]``) — a bare ``/`` inside
+    // a prop value (e.g. ``background="url(/img.png)"``) would
+    // truncate the capture and silently fall the prop extraction
+    // below back to Stage defaults. Same fix as Python side from PR
+    // #28450 Bugbot round.
+    var stageMatch = combined.match(/<Stage\b([^>]*)/);
+    if (!stageMatch) return dims;
+    var propsBlob = stageMatch[1];
+
+    var keys = ['width', 'height', 'duration'];
+    for (var k = 0; k < keys.length; k++) {
+      var key = keys[k];
+      // key={ <expr> } — expr is captured as the text between {}.
+      // Use ``new RegExp`` so we can build the per-key pattern.
+      var propRe = new RegExp(
+        '\\b' + key + '\\s*=\\s*\\{\\s*([^{}]+?)\\s*\\}'
+      );
+      var m = propsBlob.match(propRe);
+      if (!m) continue;
+      var valExpr = m[1].trim();
+      // Direct numeric literal
+      if (/^-?\d+(\.\d+)?$/.test(valExpr)) {
+        dims[key] = parseFloat(valExpr);
+        continue;
+      }
+      // Identifier reference: scan ``const <ident> = <number>``
+      // anywhere in the combined script text. Mirrors the Python
+      // fallback strategy.
+      if (/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(valExpr)) {
+        // ``$`` is a valid identifier char AND a regex anchor — must
+        // escape before interpolating into the pattern string.
+        var constRe = new RegExp(
+          '\\bconst\\s+' + _fmReEscape(valExpr) + '\\s*=\\s*(-?\\d+(?:\\.\\d+)?)'
+        );
+        var constM = combined.match(constRe);
+        if (constM) {
+          dims[key] = parseFloat(constM[1]);
+        }
+      }
+    }
+    return dims;
+  }
+
+  function _fmIntDataAttr(el, name) {
+    // Use ``getAttribute`` truth-test, NOT ``!raw`` — the latter treats
+    // the string ``"0"`` as falsy and returns null, which causes
+    // ``data-start="0"`` clips to be silently dropped from
+    // ``_fmScrapeLayers`` (the very first frame of every composition
+    // is at t=0, so this is the common path). Check explicitly for
+    // missing / empty so a numeric zero authored as a string still
+    // parses to the number ``0``.
+    var raw = el && el.getAttribute ? el.getAttribute(name) : null;
+    if (raw === null || raw === undefined || raw === '') return null;
+    var n = parseFloat(raw);
+    return isFinite(n) ? n : null;
+  }
+
+  function _fmComp() {
+    var root = _fmRoot();
+    if (root) {
+      return {
+        id: root.getAttribute('data-composition-id'),
+        width: _fmIntDataAttr(root, 'data-width'),
+        height: _fmIntDataAttr(root, 'data-height'),
+        duration: _fmIntDataAttr(root, 'data-duration'),
+      };
+    }
+    // animations.jsx fallback: no [data-composition-id] in preview HTML
+    // (Stage renders it via JSX at runtime), so synthesize a comp from
+    // the inline ``<Stage>`` JSX. ``runtime: 'animations_jsx'`` is a
+    // tag the FE uses to gate HF-only behaviors (HF iframe mount,
+    // preview-hidden CSS class) — Export button gates on the truthy
+    // ref alone, so it shows for both runtimes.
+    if (_fmIsAnimationsJsxProject()) {
+      var d = _fmParseAnimationsJsxDims();
+      // Prefer the live ``__timelines`` controller's duration over the
+      // static parser's. The parser walks the inline scripts for
+      // ``<Stage duration={...}>`` — a best-effort that misses
+      // dynamically-computed dims (``duration={someProp}``,
+      // ``duration={config.dur}``) and falls back to the 10s default,
+      // visibly truncating the draw scrubber's max range on real
+      // multi-scene animations. The controller (registered in
+      // Stage's useLayoutEffect post PR #29727) carries the actual
+      // value React used to construct the timeline, so it's the truth
+      // whenever it's present. Static parse is the fallback for
+      // pre-#29727 projects that never register a controller.
+      var ctrl = _fmFindTimelineController();
+      var ctrlDur = ctrl && Number(ctrl.duration);
+      var duration =
+        Number.isFinite(ctrlDur) && ctrlDur > 0 ? ctrlDur : d.duration;
+      return {
+        id: 'stage',
+        width: d.width,
+        height: d.height,
+        duration: duration,
+        runtime: 'animations_jsx',
+      };
+    }
+    return null;
+  }
+
+  function _fmScrapeLayers() {
+    var root = _fmRoot();
+    if (!root) return [];
+    // Walk every descendant that has data-start AND (data-duration OR
+    // data-end). Mirror the Python extract_layers logic for parity.
+    var nodes = root.querySelectorAll('[data-start]');
+    var layers = [];
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      var ds = _fmIntDataAttr(el, 'data-start');
+      var dd = _fmIntDataAttr(el, 'data-duration');
+      var de = _fmIntDataAttr(el, 'data-end');
+      if (ds === null) continue;
+      if (dd === null && de === null) continue;
+      var dur = dd !== null ? dd : (de - ds);
+      var end = dd !== null ? (ds + dd) : de;
+      var tag = el.tagName.toLowerCase();
+      // Mirror the Python extract_layers kind mapping verbatim — Three.js
+      // compositions use <canvas data-start=...> per the frame_movie_three
+      // skill, and SVG / iframe authored clips also need their own kind so
+      // the FrameMoviePanel renders the right icon. Anything not listed
+      // falls through to "text" (div / p / h1-6 / section / custom elements).
+      var kind =
+        tag === 'video' ? 'video' :
+        tag === 'audio' ? 'audio' :
+        tag === 'img' ? 'image' :
+        tag === 'canvas' ? 'canvas' :
+        tag === 'svg' ? 'svg' :
+        tag === 'iframe' ? 'iframe' :
+        'text';
+      // Use explicit null-check rather than `||` chain. With `||`,
+      // a present-but-empty ``data-track-index=""`` falls through to
+      // ``data-layer`` (because ``""`` is falsy in JS), even though
+      // the author clearly meant to set the canonical attribute. The
+      // string ``"0"`` is truthy, so the previous chain handled
+      // ``data-track-index="0"`` correctly — only the empty-string
+      // edge case was wrong. Pattern matches _fmIntDataAttr for
+      // consistency within this file.
+      var trackAttr = el.getAttribute('data-track-index');
+      if (trackAttr === null) {
+        trackAttr = el.getAttribute('data-layer');
+      }
+      if (trackAttr === null || trackAttr === '') {
+        trackAttr = '0';
+      }
+      var track = parseInt(trackAttr, 10);
+      if (!isFinite(track)) track = 0;
+      // Mirror Python ``extract_layers``: include ``volume`` (parsed
+      // from ``data-volume``) when present. Without this the
+      // FrameMoviePanel sees ``volume: undefined`` for audio/video
+      // layers even when the LLM authored a ``data-volume`` —
+      // a data-shape divergence vs what the LLM gets back from the
+      // Python tool. ``null`` (not ``undefined``) when absent so the
+      // shape matches Python's ``Optional[float]``.
+      var volRaw = el.getAttribute('data-volume');
+      var volume = null;
+      if (volRaw !== null && volRaw !== '') {
+        var parsed = parseFloat(volRaw);
+        if (isFinite(parsed)) volume = parsed;
+      }
+      layers.push({
+        id: el.getAttribute('id') || null,
+        tag: tag,
+        kind: kind,
+        name: el.getAttribute('data-name') || null,
+        start: ds,
+        duration: dur,
+        end: end,
+        trackIndex: track,
+        src: el.getAttribute('src') || null,
+        volume: volume,
+      });
+    }
+    layers.sort(function (a, b) {
+      if (a.trackIndex !== b.trackIndex) return a.trackIndex - b.trackIndex;
+      return a.start - b.start;
+    });
+    return layers;
+  }
+
+  // Find a Designer V2 ``animations.jsx`` Stage controller registered on
+  // ``window.__timelines``. The starter (PR #29727) registers under the
+  // Stage's ``persistKey`` (default ``'animstage'``) with shape
+  // ``{ duration, seek(t), pause(), play(), get isPlaying }``. Multiple
+  // Stage instances each register under their own key; we only need any
+  // controller that exposes ``seek`` to bridge frame_movie:* postMessages
+  // from the parent's draw bar into the React Stage.
+  function _fmFindTimelineController() {
+    var t = window.__timelines;
+    if (!t || typeof t !== 'object') return null;
+    var keys = Object.keys(t);
+    for (var i = 0; i < keys.length; i++) {
+      var c = t[keys[i]];
+      if (c && typeof c.seek === 'function') return c;
+    }
+    return null;
+  }
+
+  // Sub-comps loaded via ``<div data-composition-src="...">`` register
+  // their own GSAP timelines on ``window.__timelines`` under each
+  // ``data-composition-id``. ``frame_movie:play/pause/seek`` must drive
+  // every one or sub-comp timelines run independently while the host UI
+  // shows paused. Returns ``__player`` plus every ``__timelines`` entry
+  // that exposes ``seek``, deduped.
+  function _fmFindAllTimelineControllers() {
+    var seen = [];
+    function add(c) {
+      if (!c || typeof c.seek !== 'function') return;
+      if (seen.indexOf(c) !== -1) return;
+      seen.push(c);
+    }
+    if (window.__player) add(window.__player);
+    var t = window.__timelines;
+    if (t && typeof t === 'object') {
+      var keys = Object.keys(t);
+      for (var i = 0; i < keys.length; i++) add(t[keys[i]]);
+    }
+    return seen;
+  }
+
+  // Translate host playhead → sub-comp local time. Sub-comps are
+  // authored on their own 0-duration axis, but the host can embed them
+  // with ``<div data-composition-id="X" data-start="N">`` so that
+  // local 0 corresponds to host time N. Without this offset, a caption
+  // embedded at data-start=10 would be seeked to host time 12 directly
+  // (= 12s into the caption) instead of its local 2s. ``__player``
+  // shares __timelines under the HOST composition id (data-start=0
+  // for the root marker), so this is a no-op for the host entry.
+  function _fmHostToLocalTime(compId, hostTime) {
+    if (!compId) return hostTime;
+    try {
+      var el = document.querySelector(
+        '[data-composition-id="' + (window.CSS && CSS.escape ? CSS.escape(compId) : compId) + '"]'
+      );
+      if (!el) return hostTime;
+      var ds = parseFloat(el.getAttribute('data-start'));
+      if (!isFinite(ds)) return hostTime;
+      return hostTime - ds;
+    } catch (e) {
+      return hostTime;
+    }
+  }
+
+  function _fmRuntimeReady() {
+    // The vendored HyperFrames runtime IIFE exposes window.__player (see
+    // vendor/hyperframes/core/runtime/init.ts createPlayerApiCompat) but
+    // does NOT expose window.__hf. Earlier code checked __hf because the
+    // skill docs referenced both names; only __player is real. The player
+    // API has seek/play/pause/getTime/getDuration/isPlaying/renderSeek.
+    //
+    // animations.jsx (Designer V2 React Stage) doesn't ship __player; it
+    // registers a slimmer controller on window.__timelines[persistKey]
+    // (PR #29727). Recognising it here flips ``runtimeReady`` true for
+    // animations.jsx projects too, so the parent's draw bar — gated on
+    // ``isVideoMode = composition && runtimeReady`` — picks up the
+    // video-shape toolbar without relying on the orchestrator's
+    // animations_jsx carve-out alone.
+    if (window.__player && typeof window.__player.seek === 'function') {
+      return true;
+    }
+    return !!_fmFindTimelineController();
+  }
+
+  function _fmEnsureRuntimeScript() {
+    // Auto-injection of the hyperframes runtime + gsap script tags
+    // was removed alongside issue #27591. The LLM now writes those
+    // tags itself with RELATIVE paths (hyperframes/gsap.min.js +
+    // hyperframes/runtime.iife.js) after calling
+    // copy_starter_component to land the files in the project repo;
+    // see the frame_movie skill prompts. Relative paths resolve via
+    // /api/designer2/serve/<pid>/hyperframes/... at preview AND get
+    // inlined by super_inline_html on standalone export. The
+    // platform no longer serves /hyperframes/* directly — bundles
+    // moved from frontend-nuxt/public/hyperframes/ to
+    // backend/tool_call/designer2/starters/hyperframes/.
+    //
+    // NOTE: do NOT write the literal closing-script-tag sequence
+    // inside comments anywhere in this file. The whole inject script
+    // gets wrapped in a <script data-designer2-injected> ... close
+    // tag ... element by _get_inject_script (designer2.py), and an
+    // in-comment close tag would prematurely terminate that wrapper
+    // and surface the rest of this file as visible body text in the
+    // preview iframe.
+    _fmRuntimeScriptInjected = true;
+  }
+
+  function _fmEmitDetected() {
+    _fmDetected = true;
+    _fmEnsureRuntimeScript();
+    var comp = _fmComp();
+    if (!comp) return;
+    var layers = _fmScrapeLayers();
+    try {
+      P.postMessage(
+        {
+          type: 'frame_movie:detected',
+          composition: comp,
+          layers: layers,
+          runtimeReady: _fmRuntimeReady(),
+        },
+        '*'
+      );
+    } catch (e) {}
+  }
+
+  // Detection is either the meta marker (frame_movie skill) or an
+  // animations.jsx script reference (Designer V2 React Stage).
+  function _fmDetectable() {
+    return _fmMarker() || _fmIsAnimationsJsxProject();
+  }
+
+  function _fmScheduleScrape() {
+    if (_fmScrapeQueued) return;
+    _fmScrapeQueued = true;
+    setTimeout(function () {
+      _fmScrapeQueued = false;
+      if (!_fmDetectable()) return;
+      _fmEmitDetected();
+      // Cover the case where the meta tag was absent at DOMContentLoaded
+      // but appeared later via DOM mutation (streaming write_file → iframe
+      // reload, agent edit). Without this, the FrameMoviePanel's timeline
+      // scrubber stays frozen because state ticks never start. The setter
+      // is idempotent (early-returns if the interval is already armed).
+      // animations.jsx projects have no window.__player to drive ticks
+      // (they run their own React Stage preview), so only arm ticks
+      // when the meta-marker path is in use.
+      if (_fmMarker()) _fmStartStateTicks();
+    }, 200);
+  }
+
+  function _fmStopStateTicks() {
+    if (_fmStateInterval) {
+      clearInterval(_fmStateInterval);
+      _fmStateInterval = null;
+    }
+  }
+
+  // Mirror HF ``__player`` playback state onto every sub-comp GSAP
+  // timeline registered on ``window.__timelines``. HF only drives the
+  // host timeline; sub-comps loaded via ``data-composition-src``
+  // (caption templates) run their own GSAP timelines and HF's
+  // play/pause/seek don't reach them. Without this, three things break
+  // in browser preview:
+  //   - On mount: HF unpauses sub-comps via ``tl.paused(false)`` (
+  //     runtime.init.site5), so captions auto-play even though the
+  //     host stays at 0.
+  //   - On scrub: HF moves the host timeline but Qo/Jo never call
+  //     ``seek`` on sub-comps, so captions stay where they were and
+  //     diverge from the visible playhead.
+  //   - On HF's shadow-DOM play/pause: the in-shadow buttons call
+  //     ``hp.play()/pause()/currentTime=`` which bypass our
+  //     postMessage dispatcher entirely.
+  // Running this at the state-tick rate (4Hz) is enough — pause/play
+  // is "instant enough" within 250ms of any state change, and
+  // ``.seek(t)`` on a GSAP timeline that's already at time t is a
+  // cheap no-op. The 50ms diff threshold avoids re-seeking on every
+  // tick during smooth playback (live tick mode advances both host
+  // and sub-comps via gsap.ticker in lockstep).
+  function _fmSyncSubCompsToHost() {
+    var p = window.__player;
+    if (
+      !p ||
+      typeof p.getTime !== 'function' ||
+      typeof p.isPlaying !== 'function'
+    ) {
+      return;
+    }
+    var reg = window.__timelines;
+    if (!reg || typeof reg !== 'object') return;
+    var hostTime = p.getTime();
+    var hostPlaying = p.isPlaying();
+    for (var k in reg) {
+      try {
+        var tl = reg[k];
+        if (!tl) continue;
+        var localTime = _fmHostToLocalTime(k, hostTime);
+        if (
+          typeof tl.time === 'function' &&
+          typeof tl.seek === 'function' &&
+          Math.abs(tl.time() - localTime) > 0.05
+        ) {
+          tl.seek(localTime);
+        }
+        if (typeof tl.paused === 'function') {
+          var subPaused = tl.paused();
+          if (hostPlaying && subPaused && typeof tl.play === 'function') {
+            tl.play();
+          } else if (
+            !hostPlaying &&
+            !subPaused &&
+            typeof tl.pause === 'function'
+          ) {
+            tl.pause();
+          }
+        }
+      } catch (e) {}
+    }
+  }
+
+  function _fmStartStateTicks() {
+    if (_fmStateInterval) return;
+    // Emit playback state at 4Hz while runtime is up. Cheap (4 reads,
+    // 4 postMessages per second) and the FE only needs it to drive the
+    // timeline scrubber needle and play/pause indicator.
+    _fmStateInterval = setInterval(function () {
+      // If the composition was removed from the DOM (e.g. SPA replaced
+      // the body content without a full navigation), stop ticking. The
+      // marker check is the authoritative "is this still a frame_movie
+      // page?" probe. Without this, the interval would keep firing
+      // post-messages with stale state until the iframe is torn down.
+      if (!_fmMarker()) {
+        _fmStopStateTicks();
+        _fmDetected = false;
+        return;
+      }
+      if (!_fmDetected || !_fmRuntimeReady()) return;
+      _fmSyncSubCompsToHost();
+      try {
+        var time = window.__player && typeof window.__player.getTime === 'function'
+          ? window.__player.getTime() : 0;
+        var dur = window.__player && typeof window.__player.getDuration === 'function'
+          ? window.__player.getDuration() : 0;
+        var playing = window.__player && typeof window.__player.isPlaying === 'function'
+          ? window.__player.isPlaying() : false;
+        P.postMessage(
+          {
+            type: 'frame_movie:state',
+            time: time,
+            duration: dur,
+            playing: playing,
+          },
+          '*'
+        );
+      } catch (e) {}
+    }, 250);
+  }
+
+  // Belt-and-braces: clear the interval on pagehide so the iframe doesn't
+  // hold a live timer through bfcache restore. Window-level pagehide
+  // fires on navigation away even when the iframe document is replaced.
+  window.addEventListener('pagehide', _fmStopStateTicks);
+
+  function _fmAttachObserver() {
+    if (_fmObserver || !document.documentElement) return;
+    _fmObserver = new MutationObserver(function () {
+      if (!_fmDetectable()) return;
+      _fmScheduleScrape();
+    });
+    // Observe the whole document, not just <body>. The frame_movie
+    // marker meta tag lives in <head>; if the LLM injects it after
+    // DOMContentLoaded without any body mutation (e.g. updates a
+    // composition's head via str_replace_edit), an observer scoped
+    // to body alone would miss it and the FrameMoviePanel would
+    // never mount. documentElement is <html>, which contains both.
+    _fmObserver.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: [
+        'data-composition-id',
+        'data-start',
+        'data-duration',
+        'data-end',
+        // Composition root dimensions — LLM edits these when retargeting
+        // resolution (1920×1080 → 1080×1920 for vertical Reels). Without
+        // them in the filter the panel header lies until an unrelated
+        // mutation triggers a re-scrape.
+        'data-width',
+        'data-height',
+        'data-track-index',
+        'data-layer',
+        'data-name',
+        // <audio data-volume> retunes — re-emit so the audio layer's
+        // metadata stays accurate.
+        'data-volume',
+        // ``_fmScrapeLayers`` reads ``el.getAttribute('id')`` for each
+        // layer's display name; without ``id`` here, renaming a clip via
+        // str_replace_edit (very common LLM iteration) wouldn't refresh
+        // the panel's layer list.
+        'id',
+        'src',
+      ],
+    });
+    if (_fmDetectable()) {
+      _fmEmitDetected();
+      // Only HF (meta marker) projects expose window.__player and need
+      // periodic state ticks. animations.jsx runs its own preview loop.
+      if (_fmMarker()) _fmStartStateTicks();
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', _fmAttachObserver);
+  } else {
+    _fmAttachObserver();
+  }
+
+  // Host → iframe control: play, pause, seek.
+  // Mirrors the runtime's own postMessage protocol so the FrameMoviePanel
+  // doesn't need to know about __player directly. For seek, also writes
+  // through to the runtime synchronously so the next state tick already
+  // reflects the new playhead.
+  window.addEventListener('message', function (ev) {
+    if (!isAllowedOrigin(ev.origin)) return;
+    if (!ev.data || typeof ev.data !== 'object') return;
+    var t = ev.data.type;
+    if (t !== 'frame_movie:play' && t !== 'frame_movie:pause' && t !== 'frame_movie:seek') {
+      return;
+    }
+    if (!_fmRuntimeReady()) return;
+    try {
+      // Drive every controller, not just the first. A frame_movie host
+      // that embeds caption / animation sub-compositions via
+      // ``<div data-composition-src="...">`` ends up with multiple GSAP
+      // timelines on ``__timelines``. Picking just one leaves sub-comps
+      // running independently while the parent UI shows paused.
+      // ``window.__player`` (HF) ships renderSeek for deterministic
+      // capture; ``__timelines`` entries (sub-comps + animations.jsx
+      // Stages from PR #29727) get ``seek`` so they stay in lockstep.
+      var controllers = _fmFindAllTimelineControllers();
+      if (t === 'frame_movie:play') {
+        // ``__player.play`` only flips HF's internal clock — sub-comp
+        // GSAP timelines registered on ``__timelines`` need their own
+        // ``.play()``. With ``hf_tick_mode=live`` (the user-target
+        // default in Designer2HfPlayer) GSAP's ticker is awake, so
+        // unpaused timelines advance real-time and stay in sync.
+        for (var pi = 0; pi < controllers.length; pi++) {
+          if (typeof controllers[pi].play === 'function') controllers[pi].play();
+        }
+      } else if (t === 'frame_movie:pause') {
+        for (var pi2 = 0; pi2 < controllers.length; pi2++) {
+          if (typeof controllers[pi2].pause === 'function') controllers[pi2].pause();
+        }
+      } else if (t === 'frame_movie:seek') {
+        var s = parseFloat(ev.data.time);
+        // ALL of {do the seek, ack the parent} must live INSIDE the
+        // isFinite gate — invalid times must skip both the seek and
+        // the ack so the parent's timeout surfaces the bad input
+        // instead of silently capturing the wrong frame.
+        if (isFinite(s)) {
+          // HF's ``__player.renderSeek``/``seek`` only repositions the
+          // HOST timeline — Qo/Jo plays sub-comp timelines but never
+          // seeks them, so scrub-while-paused leaves caption playheads
+          // at their current position. Explicitly call ``.seek(s)`` on
+          // every registered timeline to keep sub-comps in lockstep.
+          // ``isReactBacked`` flips when any controller takes the seek
+          // path so the ack drains microtasks before the two rAFs —
+          // React's commit lands on a microtask and under concurrent
+          // rendering can defer past the next frame.
+          var seekFired = false;
+          var isReactBacked = false;
+          // Host first via renderSeek (deterministic frame stepping).
+          if (
+            window.__player &&
+            typeof window.__player.renderSeek === 'function'
+          ) {
+            window.__player.renderSeek(s);
+            seekFired = true;
+          } else if (
+            window.__player &&
+            typeof window.__player.seek === 'function'
+          ) {
+            window.__player.seek(s);
+            seekFired = true;
+          }
+          // Sub-comp / animations.jsx Stage timelines: HF's Qo unpaused
+          // them as a side effect of the host renderSeek but never
+          // seeked them. Iterate ``__timelines`` directly so we can
+          // map each entry's key → its wrapper's ``data-start`` and
+          // translate host time into the sub-comp's local axis.
+          var reg = window.__timelines;
+          if (reg && typeof reg === 'object') {
+            for (var k in reg) {
+              try {
+                var c = reg[k];
+                if (!c || c === window.__player) continue;
+                if (typeof c.seek !== 'function') continue;
+                var localT = _fmHostToLocalTime(k, s);
+                c.seek(localT);
+                seekFired = true;
+                if (typeof c.pause === 'function') c.pause();
+                if (!c.renderSeek) isReactBacked = true;
+              } catch (e) {}
+            }
+          }
+          var reqId = ev.data && ev.data.request_id;
+          if (seekFired && reqId && ev.source && typeof ev.source.postMessage === 'function') {
+            var srcOrigin = ev.origin || '*';
+            var ackTwoRAFs = function () {
+              requestAnimationFrame(function () {
+                requestAnimationFrame(function () {
+                  try {
+                    ev.source.postMessage(
+                      { type: 'frame_movie:seek_ack', request_id: reqId },
+                      srcOrigin
+                    );
+                  } catch (e) {}
+                });
+              });
+            };
+            if (isReactBacked) {
+              // Two microtask drains: the first lets React schedule the
+              // render, the second lets the commit's effect cleanup run.
+              // Empirically this is what fixes Stage seeks landing late.
+              Promise.resolve().then(function () {
+                Promise.resolve().then(ackTwoRAFs);
+              });
+            } else {
+              ackTwoRAFs();
+            }
+          }
+        }
+      }
+    } catch (e) {}
+  });
+
+})();
+
+</script></head>
+<body data-om-id="7f574c16:om-body-1">
+<canvas data-om-id="7f574c16:om-canvas-1" id="c"></canvas>
+<div data-om-id="7f574c16:om-div-1" id="toast"></div>
+<div data-om-id="7f574c16:om-div-2" id="help"><b data-om-id="7f574c16:om-b-1" data-om-text-id="txt:Crimson Eye.html:878:889">CRIMSON EYE</b>  — controls
+move ........ it follows you
+come close .. pupil tightens
+hover eye ... it squints
+click ....... it flinches
+spam clicks . glitch storm
+leave it .... it looks around, then dozes off
+<b data-om-id="7f574c16:om-b-2" data-om-text-id="txt:Crimson Eye.html:1093:1094">M</b> sound-blink on/off   <b data-om-id="7f574c16:om-b-3" data-om-text-id="txt:Crimson Eye.html:1123:1124">F</b> fullscreen
+<b data-om-id="7f574c16:om-b-4" data-om-text-id="txt:Crimson Eye.html:1143:1144">G</b> glitch   <b data-om-id="7f574c16:om-b-5" data-om-text-id="txt:Crimson Eye.html:1161:1162">B</b> blink   <b data-om-id="7f574c16:om-b-6" data-om-text-id="txt:Crimson Eye.html:1178:1179">?</b> this help</div>
+<script data-om-id="7f574c16:om-script-1" data-om-text-id="txt:Crimson Eye.html:1208:21122">
+(() => {
+'use strict';
+// ---------- config (URL params: ?fps=60&density=1&mic=1) ----------
+const P = new URLSearchParams(location.search);
+const FPS = Math.max(15, Math.min(144, +P.get('fps') || 60));
+const DENSITY = Math.max(0.5, Math.min(2, +P.get('density') || 1));
+
+const cvs = document.getElementById('c');
+const ctx = cvs.getContext('2d', { alpha: false });
+const toastEl = document.getElementById('toast');
+const helpEl = document.getElementById('help');
+
+// ---------- glyphs & palette ----------
+const CHARS = " .:-=+*#%@/\\|_~,'`^!?<>$&01;";
+const CI = {}; [...CHARS].forEach((c, i) => CI[c] = i);
+const RAMP = [0,1,2,3,4,5,6,7,8,9]; // " .:-=+*#%@"
+const GLITCH = [...'#%@$&!?<>/\\|01;'].map(c => CI[c]);
+
+function hex(h){h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
+function grad(stops, n){
+  const s = stops.map(hex), out = [];
+  for (let i = 0; i < n; i++){
+    const t = i/(n-1)*(s.length-1), k = Math.min(s.length-2, Math.floor(t)), f = t-k;
+    const c = s[k].map((v,j)=>Math.round(v+(s[k+1][j]-v)*f));
+    out.push(`rgb(${c[0]},${c[1]},${c[2]})`);
+  }
+  return out;
+}
+const GRAY = grad(['#1a1a1a','#4a4a4a','#8c8c8c','#c4c4c4','#f4f4f4'], 10);       // 0..9
+const RED  = grad(['#1c0202','#4a0404','#8a0f14','#b81d24','#e8282e','#ff3b3f','#ff7a7a','#ffd0d0'], 12); // 10..21
+const GOLD = grad(['#1a1002','#3d2703','#6b4605','#9c6a08','#c98d0b','#e9b418','#f7d34a','#ffe98f','#fff6c8'], 9);
+const COLORS = [...GRAY, ...RED, '#4ff0ff', '#ffffff', '#ff2bd6', '#b08888', '#5a3030', ...GOLD];
+const GOLD0 = 27; // first GOLD index
+const G0 = 0, R0 = 10, CY = 22, WH = 23, MG = 24, LID = 25, SKIN = 26;
+
+// ---------- grid / atlas ----------
+let W, H, dpr, tw, th, cols, rows, N, cx0, cy0, EW, atlas;
+let chA, coA, rnd, bgV, bgC, scV, scC, rowOff;
+let lidTopA, lidBotA, lidT1A, colUA, creaseA, lcreaseA;
+let prevChA, prevCoA;
+const EH = 0.40, RI = 0.31;
+
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+function buildAtlas(){
+  const fs = tw / 0.6;
+  atlas = document.createElement('canvas');
+  atlas.width = CHARS.length * tw; atlas.height = COLORS.length * th;
+  const a = atlas.getContext('2d');
+  a.font = `${fs}px "DejaVu Sans Mono","Liberation Mono","JetBrains Mono",Consolas,monospace`;
+  a.textAlign = 'center'; a.textBaseline = 'middle';
+  COLORS.forEach((col, ci) => {
+    a.fillStyle = col;
+    [...CHARS].forEach((ch, k) => {
+      a.save(); a.beginPath(); a.rect(k*tw, ci*th, tw, th); a.clip();
+      a.fillText(ch, k*tw + tw/2, ci*th + th/2 + th*0.04);
+      a.restore();
+    });
+  });
+}
+
+function dirGlyph(dx, dy){ // screen-space direction -> line glyph
+  let a = Math.atan2(dy, dx); if (a < 0) a += Math.PI;
+  if (a < 0.39 || a > 2.75) return CI['-'];
+  if (a > 1.18 && a < 1.96) return CI['|'];
+  return a < 1.57 ? CI['\\'] : CI['/'];
+}
+
+function rasterVeins(seed, roots, field, chars){
+  const R = rng(seed);
+  const toCell = (u, v) => {
+    const x = Math.floor((cx0 + u*EW)/tw), y = Math.floor((cy0 + v*EW)/th);
+    return (x < 0 || y < 0 || x >= cols || y >= rows) ? -1 : y*cols + x;
+  };
+  const stack = roots(R);
+  let guard = 0;
+  while (stack.length && guard++ < 4000){
+    let { u, v, a, w, len, depth, stop, steer, wig, br } = stack.pop();
+    const step = 0.008;
+    for (let s = 0; s < len/step; s++){
+      const nu = u + Math.cos(a)*step, nv = v + Math.sin(a)*step;
+      if (stop && stop(nu, nv)) break;
+      const i = toCell(nu, nv);
+      if (i >= 0 && w > field[i]){ field[i] = w; chars[i] = dirGlyph(Math.cos(a)*1, Math.sin(a)*1); }
+      u = nu; v = nv;
+      a += (R()-0.5)*wig + (steer ? steer(u, v, a) : 0);
+      w *= 0.996;
+      if (depth < 4 && R() < br){
+        stack.push({ u, v, a: a + (R()<.5?-1:1)*(0.45+R()*0.6), w: w*0.62, len: len*0.5*(0.5+R()), depth: depth+1, stop, steer, wig, br });
+      }
+    }
+  }
+}
+
+function resize(){
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = Math.floor(innerWidth*dpr); H = Math.floor(innerHeight*dpr);
+  cvs.width = W; cvs.height = H;
+  const cwCss = Math.max(5, Math.min(14, innerWidth / (175*DENSITY)));
+  tw = Math.max(4, Math.round(cwCss*dpr));
+  th = Math.round(tw/0.6*1.0);
+  cols = Math.ceil(W/tw)+1; rows = Math.ceil(H/th)+1; N = cols*rows;
+  cx0 = W/2; cy0 = H/2;
+  EW = Math.min(W*0.36, H*0.80);
+  chA = new Uint8Array(N); coA = new Uint8Array(N);
+  rnd = new Float32Array(N); for (let i = 0; i < N; i++) rnd[i] = Math.random();
+  rowOff = new Int16Array(rows);
+  lidTopA = new Float32Array(cols); lidBotA = new Float32Array(cols); lidT1A = new Float32Array(cols);
+  colUA = new Float32Array(cols); creaseA = new Float32Array(cols); lcreaseA = new Float32Array(cols);
+  prevChA = new Uint8Array(N); prevCoA = new Uint8Array(N);
+  bgV = new Float32Array(N); bgC = new Uint8Array(N);
+  scV = new Float32Array(N); scC = new Uint8Array(N);
+  const uM = W/2/EW, vM = H/2/EW;
+  // background veins: from screen edges toward the eye
+  rasterVeins(7, R => {
+    const out = [];
+    for (let k = 0; k < 22; k++){
+      const side = k % 4, f = R()*2-1;
+      let u, v;
+      if (side === 0){ u = -uM; v = f*vM; } else if (side === 1){ u = uM; v = f*vM; }
+      else if (side === 2){ u = f*uM; v = -vM; } else { u = f*uM; v = vM; }
+      out.push({ u, v, a: Math.atan2(-v, -u) + (R()-.5)*0.7, w: 0.6+R()*0.4, len: 3, depth: 0,
+        wig: 0.32, br: 0.022,
+        stop: (a,b) => (a/1.08)**2 + (b/0.62)**2 < 1,
+        steer: (a,b,ang) => { const t = Math.atan2(-b,-a); let d = t-ang; d = Math.atan2(Math.sin(d),Math.cos(d)); return d*0.015; } });
+    }
+    return out;
+  }, bgV, bgC);
+  // sclera veins: from the corners and lids toward the iris
+  rasterVeins(13, R => {
+    const out = [], base = { depth: 0, wig: 0.55, br: 0.06, stop: (a,b) => a*a + b*b < 0.33*0.33 };
+    for (let k = 0; k < 6; k++) out.push({ ...base, u: -0.97, v: 0.02+(R()-.5)*0.06, a: (R()-.5)*1.2, w: 1, len: 0.35+R()*0.3 });
+    for (let k = 0; k < 6; k++) out.push({ ...base, u: 0.97, v: 0.02+(R()-.5)*0.06, a: Math.PI+(R()-.5)*1.2, w: 1, len: 0.35+R()*0.3 });
+    for (let k = 0; k < 4; k++) out.push({ ...base, u: (R()-.5)*1.2, v: -0.34, a: Math.PI/2+(R()-.5)*1.4, w: 0.8, len: 0.2+R()*0.15 });
+    for (let k = 0; k < 4; k++) out.push({ ...base, u: (R()-.5)*1.2, v: 0.30, a: -Math.PI/2+(R()-.5)*1.4, w: 0.8, len: 0.15+R()*0.12 });
+    return out;
+  }, scV, scC);
+  buildAtlas();
+}
+
+// ---------- state ----------
+const S = {
+  mx: -1, my: -1, lastMove: -1e9, hasMouse: false,
+  gx: 0, gy: 0, tgx: 0, tgy: 0, nextLook: 0,
+  pupil: 0.45, sTop: 1, sBot: 1, lizard: 0,
+  blinkT: -1, nextBlink: 2, doubleBlink: false,
+  flinchT: -1, shakeX: 0, shakeY: 0,
+  clicks: [], storm: 0, glitchTick: 0,
+  irritation: 0, drowsy: 0, startle: 0, asleep: false,
+  mic: false, micLevel: 0, micBase: 0.01, micCool: 0,
+};
+let analyser, micBuf;
+
+function blink(dbl){ if (S.blinkT < 0){ S.blinkT = 0; S.doubleBlink = !!dbl; } }
+
+function toast(msg){ toastEl.textContent = msg; toastEl.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(()=>toastEl.style.opacity = 0, 1600); }
+
+function pointer(x, y){ // CSS px
+  const wake = S.drowsy > 0.6;
+  S.mx = x*dpr; S.my = y*dpr; S.hasMouse = true;
+  S.lastMove = performance.now();
+  if (wake){ S.startle = 1; S.drowsy = 0; S.flinchT = 0.15; }
+}
+window.__eyePointer = pointer; // used by the Linux desktop host to feed the global cursor
+
+addEventListener('mousemove', e => pointer(e.clientX, e.clientY));
+addEventListener('touchmove', e => { const t = e.touches[0]; pointer(t.clientX, t.clientY); }, { passive: true });
+addEventListener('mousedown', e => {
+  pointer(e.clientX, e.clientY);
+  const now = performance.now()/1000;
+  S.flinchT = 0; S.irritation = Math.min(1, S.irritation + 0.12);
+  S.shakeX = (Math.random()-.5)*0.05; S.shakeY = (Math.random()-.5)*0.03;
+  S.clicks.push(now); S.clicks = S.clicks.filter(t => now - t < 1.4);
+  if (S.clicks.length >= 4){ S.storm = Math.max(S.storm, 1.8); S.irritation = 1; }
+  else if (S.storm <= 0) S.storm = 0.12; // micro tear on each click
+});
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (k === 'm') toggleMic();
+  else if (k === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+  else if (k === 'g'){ S.storm = 1.8; S.irritation = 1; }
+  else if (k === 'b') blink(false);
+  else if (k === '?' || k === 'h') helpEl.style.opacity = helpEl.style.opacity === '1' ? 0 : 1;
+});
+addEventListener('resize', () => { clearTimeout(resize.t); resize.t = setTimeout(resize, 120); });
+
+async function toggleMic(){
+  if (S.mic){ S.mic = false; toast('[ sound off... ]'); return; }
+  try {
+    if (!analyser){
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      const src = ac.createMediaStreamSource(stream);
+      analyser = ac.createAnalyser(); analyser.fftSize = 1024;
+      micBuf = new Float32Array(analyser.fftSize);
+      src.connect(analyser);
+    }
+    S.mic = true; toast('[ ...on: it blinks at you ]');
+  } catch (err){ toast('[ no audio input available ]'); }
+}
+if (P.get('mic') === '1') toggleMic();
+
+// ---------- simulation ----------
+const lerp = (a,b,t) => a + (b-a)*t;
+const clamp = (x,a,b) => x < a ? a : x > b ? b : x;
+const smooth = (a,b,x) => { const t = clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); };
+const approach = (cur, tgt, k, dt) => cur + (tgt-cur)*(1-Math.exp(-k*dt));
+
+function lids(u, sTop, sBot, c){
+  const t1 = Math.max(0, 1-u*u);
+  const close = EH*0.16*t1;
+  return [lerp(-EH*sTop*Math.pow(t1,0.85), close, c), lerp(EH*0.78*sBot*Math.pow(t1,1.1), close, c), t1];
+}
+
+function update(dt, t){
+  const now = performance.now();
+  const idleFor = (now - S.lastMove)/1000;
+  const tracking = S.hasMouse && idleFor < 2.5;
+
+  // irritation / drowsiness
+  S.irritation = Math.max(0, S.irritation - dt*0.06);
+  if (idleFor > 40 && S.storm <= 0) S.drowsy = Math.min(1, S.drowsy + dt/30); else S.drowsy = Math.max(0, S.drowsy - dt*2);
+  S.startle = Math.max(0, S.startle - dt*1.4);
+
+  // mic
+  if (S.mic && analyser){
+    analyser.getFloatTimeDomainData(micBuf);
+    let s = 0; for (let i = 0; i < micBuf.length; i++) s += micBuf[i]*micBuf[i];
+    const rms = Math.sqrt(s/micBuf.length);
+    S.micBase = lerp(S.micBase, rms, 0.02);
+    S.micCool -= dt;
+    if (rms > S.micBase*2.2 + 0.015 && S.micCool <= 0){ blink(rms > S.micBase*4 + 0.05); S.micCool = 0.45; if (S.drowsy > .5){ S.drowsy = 0; S.startle = 1; } }
+  }
+
+  // gaze target
+  const ex = cx0, ey = cy0;
+  let mdist = 9, onEye = false;
+  if (tracking){
+    const dx = S.mx - ex, dy = S.my - ey;
+    S.tgx = 0.47*Math.tanh(dx/(EW*1.1));
+    S.tgy = 0.17*Math.tanh(dy/(EW*0.7));
+    mdist = Math.hypot(dx, dy)/EW;
+    const u = dx/EW, v = dy/EW;
+    if (Math.abs(u) < 1){ const [tp, bt] = lids(u, 1, 1, 0); onEye = v > tp && v < bt; }
+  } else if (t > S.nextLook){
+    const r = Math.random();
+    if (r < 0.25){ S.tgx = 0; S.tgy = 0; }
+    else { S.tgx = (Math.random()*2-1)*0.45; S.tgy = (Math.random()*2-1)*0.16; }
+    S.nextLook = t + 0.6 + Math.random()*2.4;
+  }
+  let tgx = S.tgx, tgy = S.tgy;
+  if (S.storm > 0.2){ tgx = (Math.random()*2-1)*0.45; tgy = (Math.random()*2-1)*0.16; }
+  if (S.drowsy > 0.3) tgy = lerp(tgy, 0.12, S.drowsy);
+  // micro-saccades
+  const jit = 0.006;
+  S.gx = approach(S.gx, tgx + (Math.random()-.5)*jit, tracking ? 16 : 22, dt);
+  S.gy = approach(S.gy, tgy + (Math.random()-.5)*jit, tracking ? 16 : 22, dt);
+
+  // pupil
+  let pT = 0.47 + 0.025*Math.sin(t*1.7) + 0.015*Math.sin(t*4.3);  // hippus
+  if (tracking) pT = lerp(0.2, 0.5, smooth(0.1, 1.5, mdist));
+  if (S.drowsy > 0) pT = lerp(pT, 0.6, S.drowsy);
+  if (S.flinchT >= 0 && S.flinchT < 0.6) pT = 0.17;
+  if (S.startle > 0) pT = lerp(pT, 0.16, S.startle);
+  if (S.storm > 0.2) pT = 0.15 + Math.random()*0.45;
+  S.pupil = approach(S.pupil, pT, 9, dt);
+
+  // squint / openness
+  let topT = 1, botT = 1;
+  if (onEye){ topT = 0.42; botT = 0.78; }
+  topT -= S.irritation*0.18;
+  if (S.startle > 0){ topT = lerp(topT, 1.22, S.startle); botT = lerp(botT, 1.1, S.startle); }
+  S.sTop = approach(S.sTop, topT, 8, dt);
+  S.sBot = approach(S.sBot, botT, 8, dt);
+  // stay squinted at it for a while and the pupil morphs into a lizard slit
+  const wantLizard = onEye ? 1 : 0;
+  S.lizard = approach(S.lizard, wantLizard, wantLizard ? 0.30 : 0.9, dt);
+
+  // blink scheduler
+  if (S.blinkT < 0 && t > S.nextBlink && S.storm <= 0){
+    blink(Math.random() < 0.18);
+    S.nextBlink = t + (S.drowsy > 0.3 ? 1.2 + Math.random()*2 : 2.5 + Math.random()*4.5);
+  }
+  if (S.blinkT >= 0){
+    S.blinkT += dt / (S.drowsy > 0.3 ? 0.6 : 0.24);
+    if (S.blinkT >= 1){ if (S.doubleBlink){ S.doubleBlink = false; S.blinkT = 0; } else S.blinkT = -1; }
+  }
+  if (S.flinchT >= 0){ S.flinchT += dt; if (S.flinchT > 0.7) S.flinchT = -1; }
+  S.shakeX *= Math.exp(-dt*9); S.shakeY *= Math.exp(-dt*9);
+  if (S.flinchT >= 0 && S.flinchT < 0.25){ S.shakeX += (Math.random()-.5)*0.012; S.shakeY += (Math.random()-.5)*0.008; }
+
+  // glitch rows
+  if (S.storm > 0){
+    S.storm -= dt; S.glitchTick -= dt;
+    if (S.glitchTick <= 0){
+      S.glitchTick = 0.045;
+      const heavy = S.storm > 0.2;
+      rowOff.fill(0);
+      let y = 0;
+      while (y < rows){
+        const h = 1 + Math.floor(Math.random()*(heavy ? 6 : 3));
+        const off = Math.random() < (heavy ? 0.45 : 0.18) ? Math.round((Math.random()-.5)*(heavy ? 50 : 10)) : 0;
+        for (let k = 0; k < h && y < rows; k++, y++) rowOff[y] = off;
+      }
+    }
+    if (S.storm <= 0){ rowOff.fill(0); S.storm = 0; }
+  }
+}
+
+// closure amount 0..1 from blink/flinch/sleep
+function closure(){
+  let c = 0;
+  if (S.blinkT >= 0) c = Math.pow(Math.sin(Math.PI*S.blinkT), 0.6);
+  if (S.flinchT >= 0){ const f = S.flinchT; c = Math.max(c, f < 0.08 ? f/0.08 : Math.max(0, 1 - (f-0.08)/0.45)*0.95); }
+  c = Math.max(c, S.drowsy*0.92 + (S.drowsy > 0.95 ? 0.08 : 0));
+  return clamp(c, 0, 1);
+}
+
+// ---------- render ----------
+function render(t){
+  const c = closure();
+  const sTop = S.sTop, sBot = S.sBot;
+  const ex = cx0 + S.shakeX*EW, ey = cy0 + S.shakeY*EW;
+  const gx = S.gx, gy = S.gy, sx = 1 - 0.32*Math.abs(gx)/0.47, p = S.pupil;
+  const chU = th/EW;
+  const storm = S.storm, heavy = storm > 0.2;
+  const bpm = 1.05 + S.irritation*0.9 + (heavy ? 1.5 : 0);
+  const ph = t*bpm*Math.PI*2;
+  const hb = Math.pow(Math.max(0, Math.sin(ph)), 10) + 0.6*Math.pow(Math.max(0, Math.sin(ph-0.7)), 10);
+  const irr = S.irritation;
+  const spX = gx - 0.11, spY = gy - 0.11, sp2X = gx + 0.09, sp2Y = gy + 0.08;
+  const mut = heavy ? 0.35 : 0.025;
+  // lids() only depends on the column (the row offset is 0 except during a
+  // glitch storm), so tabulate it once per frame instead of per cell.
+  for (let x = 0; x < cols; x++){
+    const uu = ((x + 0.5)*tw - ex)/EW;
+    colUA[x] = uu;
+    if (Math.abs(uu) < 1){
+      const L = lids(uu, sTop, sBot, c);
+      lidTopA[x] = L[0]; lidBotA[x] = L[1]; lidT1A[x] = L[2];
+      creaseA[x] = -EH*Math.pow(L[2], 0.8)*(1.32 - 0.12*c) - 0.05;
+      lcreaseA[x] = EH*0.78*Math.pow(L[2], 1.1)*1.32 + 0.05;
+    } else {
+      lidTopA[x] = 1e9; lidBotA[x] = -1e9; lidT1A[x] = 0;
+      creaseA[x] = 1e9; lcreaseA[x] = 1e9;
+    }
+  }
+
+  for (let y = 0; y < rows; y++){
+    const off = rowOff[y];
+    const py = (y + 0.5)*th;
+    const v = (py - ey)/EW;
+    for (let x = 0; x < cols; x++){
+      const i = y*cols + x;
+      let xs = x, u = colUA[x], top = lidTopA[x], bot = lidBotA[x], t1 = lidT1A[x];
+      if (off !== 0){
+        xs = x + off; if (xs < 0) xs += cols; else if (xs >= cols) xs -= cols;
+        u = ((xs + 0.5)*tw - ex)/EW;
+        if (Math.abs(u) < 1){ const L = lids(u, sTop, sBot, c); top = L[0]; bot = L[1]; t1 = L[2]; }
+        else { top = 1e9; bot = -1e9; t1 = 0; }
+      }
+      const j = y*cols + xs;
+      const r0 = rnd[j];
+      let ch = 0, co = 0;
+
+      const au = u < 0 ? -u : u;
+      const inside = v > top && v < bot;
+
+      if (inside){
+        const span = Math.max(1e-3, bot - top);
+        const dt = (v - top)/span;
+        let td = dt/0.4; td = td < 0 ? 0 : td > 1 ? 1 : td;
+        const shadow = (1 - td*td*(3 - 2*td))*0.5;
+        const du = (u - gx)/sx, dv = v - gy;
+        const rI = Math.sqrt(du*du + dv*dv)/RI;
+        if (rI < 1){
+          const lz = S.lizard;
+          let eP = rI/p;
+          if (lz > 0.01){
+            const au = p*(1 - 0.62*lz), av = p*(1 + 1.4*lz);
+            eP = Math.sqrt((du/au)*(du/au) + (dv/av)*(dv/av))/RI;
+          }
+          if (eP < 1){
+            ch = eP > 0.87 ? 1 : 0; co = R0 + 1;
+          } else {
+            const q = Math.max(0, (rI - p)/(1 - p));
+            const th0 = Math.atan2(dv, du);
+            const fib = 0.5 + 0.5*Math.sin(th0*46 + 2.6*Math.sin(th0*9 + 1.3) + q*3.2);
+            const collar = Math.exp(-(((q - 0.2)/0.09)**2));
+            const limbal = smooth(0.72, 1, q);
+            let b = 0.32 + 0.42*fib*(1 - 0.5*limbal) + 0.32*collar - 0.5*limbal + (r0 - 0.5)*0.12;
+            b -= shadow*0.9;
+            b = clamp(b, 0, 0.999);
+            co = (lz > 0.45 ? GOLD0 : R0 + 1) + Math.floor(b*9);
+            if (fib > 0.86 && q > 0.12 && q < 0.82) ch = dirGlyph(Math.cos(th0), Math.sin(th0)*th/tw);
+            else ch = RAMP[1 + Math.floor(b*8.99)];
+          }
+          // specular highlights
+          const h1x = u - spX, h1y = v - spY, h2x = u - sp2X, h2y = v - sp2Y;
+          const s1 = Math.sqrt(h1x*h1x + h1y*h1y), s2 = Math.sqrt(h2x*h2x + h2y*h2y);
+          if (s1 < 0.045 && shadow < 0.35){ ch = s1 < 0.025 ? CI['@'] : CI['%']; co = s1 < 0.025 ? WH : G0 + 8; }
+          else if (s2 < 0.018 && shadow < 0.35){ ch = CI['*']; co = G0 + 7; }
+        } else {
+          // sclera
+          let b = 0.97 - 0.5*u*u - 0.25*(v/EH)**2 - shadow + (r0 - 0.5)*0.08;
+          b -= smooth(0.95, 1.25, rI)*0 + (1 - smooth(1, 1.12, rI))*0.25; // iris edge shade
+          const vi = scV[j];
+          if (vi > 0.05 && vi*(0.55 + irr*0.6 + hb*0.15) > 0.32){
+            const vb = clamp(vi*(0.45 + irr*0.5 + hb*0.12), 0, 0.999);
+            ch = scC[j]; co = R0 + 2 + Math.floor(vb*6);
+          } else if (u < -0.84){ // caruncle
+            const k = clamp((-u - 0.84)/0.16, 0, 1);
+            ch = RAMP[3 + Math.floor(k*4)]; co = R0 + 3 + Math.floor(k*3);
+          } else {
+            b = clamp(b - irr*0.08*r0, 0, 0.999);
+            ch = RAMP[Math.max(1, Math.floor(b*10))];
+            co = G0 + Math.floor(b*9.99);
+            if (irr > 0.3 && r0 < irr*0.12) co = R0 + 6;
+          }
+        }
+        if (r0 < mut && Math.random() < 0.5 && ch >= 1 && ch <= 9) ch = clamp(ch + (Math.random() < .5 ? -1 : 1), 1, 9);
+      } else {
+        let done = false;
+        if (au < 1.02){
+          // eyelid rims
+          if (v <= top && v > top - chU){ ch = c > 0.85 ? CI['='] : CI['_']; co = LID; done = true; }
+          else if (v >= bot && v < bot + chU*0.9){ ch = c > 0.85 ? CI['='] : CI['-']; co = SKIN + (c > .85 ? -1 : 0); done = true; }
+          else if (v < top - chU && v > top - chU*(2.2 + 1.6*rnd[x % cols]) && t1 > 0.12 && (x % 3 === 0)){
+            ch = u < -0.3 ? CI['\\'] : u > 0.3 ? CI['/'] : CI['|']; co = G0 + 4 + (r0 < .4 ? 1 : 0); done = true; // lashes
+          } else {
+            const crease = off === 0 ? creaseA[x] : -EH*Math.pow(t1, 0.8)*(1.32 - 0.12*c) - 0.05;
+            if (Math.abs(v - crease) < chU*0.55 && au < 0.9){ ch = CI['.']; co = G0 + 3; done = true; }
+            const lcrease = off === 0 ? lcreaseA[x] : EH*0.78*Math.pow(t1, 1.1)*1.32 + 0.05;
+            if (!done && Math.abs(v - lcrease) < chU*0.5 && au < 0.75 && r0 < 0.7){ ch = CI[',']; co = G0 + 1; done = true; }
+          }
+        }
+        if (!done){
+          const vi = bgV[j];
+          if (vi > 0){
+            const vb = clamp(vi*(0.32 + 0.3*hb + irr*0.35), 0, 0.999);
+            ch = bgC[j]; co = R0 + Math.floor(vb*7);
+            if (r0 < mut) ch = RAMP[2 + Math.floor(Math.random()*4)];
+          } else {
+            const e = u*u + (v/0.62)**2;
+            if (e > 1.1 && e < 2.2 && r0 < (2.2 - e)*0.16){ ch = r0 < 0.05 ? CI[':'] : CI['.']; co = G0; }
+            else if (r0 > 0.9985){ ch = CI['.']; co = R0 + 1; }
+          }
+        }
+      }
+
+      // glitch corruption
+      if (storm > 0){
+        if (heavy && Math.random() < 0.06){ ch = GLITCH[(Math.random()*GLITCH.length)|0]; co = Math.random() < .5 ? CY : (Math.random() < .5 ? WH : MG); }
+        else if (off !== 0 && ch !== 0 && Math.random() < 0.3){ co = off > 0 ? CY : R0 + 8; }
+      }
+      chA[i] = ch; coA[i] = co;
+    }
+  }
+
+  // draw - incremental: only cells whose glyph or color changed. Each
+  // repaint clears the cell first, so the result is identical to a full redraw.
+  if (heavy){
+    ctx.fillStyle = '#1a0306';
+    ctx.fillRect(0, 0, W, H);
+    for (let y = 0, i = 0; y < rows; y++){
+      const dy = y*th;
+      for (let x = 0; x < cols; x++, i++){
+        const ch = chA[i];
+        if (ch) ctx.drawImage(atlas, ch*tw, coA[i]*th, tw, th, x*tw, dy, tw, th);
+        prevChA[i] = ch; prevCoA[i] = coA[i];
+      }
+    }
+  } else {
+    ctx.fillStyle = '#050505';
+    for (let y = 0, i = 0; y < rows; y++){
+      const dy = y*th;
+      for (let x = 0; x < cols; x++, i++){
+        const ch = chA[i], co = coA[i];
+        if (ch === prevChA[i] && co === prevCoA[i]) continue;
+        const dx = x*tw;
+        ctx.fillRect(dx, dy, tw, th);
+        if (ch) ctx.drawImage(atlas, ch*tw, co*th, tw, th, dx, dy, tw, th);
+        prevChA[i] = ch; prevCoA[i] = co;
+      }
+    }
+  }
+  // chromatic split during heavy storm
+  if (heavy){
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35;
+    const o = Math.round((Math.random()*2 - 1)*tw*1.5);
+    ctx.drawImage(cvs, o, 0);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    // the self-blit above changed pixels the incremental drawer doesn't know
+    // about, so force a full repaint on the next frame
+    prevChA.fill(255); prevCoA.fill(255);
+  }
+}
+
+// ---------- loop ----------
+let last = performance.now(), acc = 0;
+const frameDur = 1000/FPS;
+function loop(now){
+  requestAnimationFrame(loop);
+  acc += now - last;
+  if (acc < frameDur - 1){ last = now; return; }
+  const dt = Math.min(0.1, acc/1000); acc = 0; last = now;
+  if (document.hidden) return;
+  const t = now/1000;
+  update(dt, t);
+  render(t);
+}
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { resize(); requestAnimationFrame(loop); });
+})();
+</script>
+</body>
+</html>

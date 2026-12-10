@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+
+  <group name="General">
+    <entry name="Cols" type="Int">
+      <label>Character columns (lower is lighter)</label>
+      <default>80</default>
+    </entry>
+    <entry name="Fps" type="Int">
+      <label>Frames per second</label>
+      <default>15</default>
+    </entry>
+    <entry name="Mono" type="Bool">
+      <label>Monochrome (white on black)</label>
+      <default>false</default>
+    </entry>
+  </group>
+</kcfg>
